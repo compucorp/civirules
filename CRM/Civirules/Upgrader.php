@@ -11,10 +11,6 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
    * Perform actions after install
    */
   public function postInstall() {
-    $ruleTagOptionGroup = CRM_Civirules_Utils_OptionGroup::getSingleWithName('civirule_rule_tag');
-    if (empty($ruleTagOptionGroup)) {
-      CRM_Civirules_Utils_OptionGroup::create('civirule_rule_tag', 'Tags for CiviRules', 'Tags used to filter CiviRules on the CiviRules page');
-    }
     self::postUpgrade();
   }
 
@@ -824,6 +820,39 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
         [1 => [$weight, 'Integer'], 2 => [$dao->id, 'Integer']]
       );
     }
+  }
+
+  /**
+   * Drop the legacy CiviRules tag system that upgrade_3007 migrated off of:
+   * the `civirule_rule_tag` join table and the `civirule_rule_tag` OptionGroup
+   * (which cascades to its OptionValues). See #246/#251.
+   *
+   * This was deliberately left in place for one release after upgrade_3007
+   * as a rollback safety net - this step is the follow-up cleanup.
+   *
+   * Safe to re-run: both the table and the option group are only dropped if
+   * they still exist.
+   */
+  public function upgrade_3013() {
+    $this->ctx->log->info('Applying update 3013 - remove legacy CiviRules tag system');
+
+    if (CRM_Core_DAO::checkTableExists('civirule_rule_tag')) {
+      CRM_Core_DAO::executeQuery('DROP TABLE civirule_rule_tag');
+    }
+
+    $optionGroupId = CRM_Core_DAO::singleValueQuery(
+      'SELECT id FROM civicrm_option_group WHERE name = %1',
+      [1 => ['civirule_rule_tag', 'String']]
+    );
+    if ($optionGroupId) {
+      // Deleting the group cascades to its OptionValues
+      // (FK_civicrm_option_value_option_group_id is ON DELETE CASCADE).
+      \Civi\Api4\OptionGroup::delete(FALSE)
+        ->addWhere('id', '=', $optionGroupId)
+        ->execute();
+    }
+
+    return TRUE;
   }
 
 }
