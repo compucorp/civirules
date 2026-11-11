@@ -14,7 +14,7 @@ class CRM_CivirulesActions_Case_Form_SetDateField extends CRM_CivirulesActions_F
 
     $this->add('select', 'field', ts('Field'), $this->getFields(), TRUE, ['class' => 'crm-select2']);
 
-    $delayList = ['' => ts(' - Set date to time of processing of action - ')] + CRM_Civirules_Delay_Factory::getOptionList();
+    $delayList = ['' => ts('- Set date to time of processing of action -')] + CRM_Civirules_Delay_Factory::getOptionList();
     $this->add('select', 'date', ts('Set date'), $delayList);
     foreach (CRM_Civirules_Delay_Factory::getAllDelayClasses() as $delay_class) {
       $delay_class->addElements($this, 'date', $this->rule);

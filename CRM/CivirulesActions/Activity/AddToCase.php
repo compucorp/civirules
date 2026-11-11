@@ -252,7 +252,7 @@ class CRM_CivirulesActions_Activity_AddToCase extends CRM_CivirulesActions_Activ
       if ($params['activity_date_time'] != 'null') {
         $delayClass = unserialize(($params['activity_date_time']));
         if ($delayClass instanceof CRM_Civirules_Delay_Delay) {
-          $return .= '<br>' . E::ts('Activity date time') . ': ' . $delayClass->getDelayExplanation();
+          $return .= '<br>' . E::ts('Activity date time: %1', [1 => $delayClass->getDelayExplanation()]);
         }
       }
     }
@@ -328,7 +328,7 @@ class CRM_CivirulesActions_Activity_AddToCase extends CRM_CivirulesActions_Activ
       case 'actionParamsHelp':
         return E::ts('Create an activity on a case') . '<br>'
           . E::ts('If the rule trigger includes a case ID that will be used. Otherwise the case will be identified based on contact ID, case type and case status.')
-          . '<br>' . E::ts('If you don\'t set assignee contact ID the contacts from the existing activity will be used on the new activity');
+          . '<br>' . E::ts("If you don't set assignee contact ID the contacts from the existing activity will be used on the new activity");
     }
 
     return $helpText ?? '';

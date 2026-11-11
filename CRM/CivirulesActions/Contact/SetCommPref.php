@@ -99,14 +99,10 @@ class CRM_CivirulesActions_Contact_SetCommPref extends CRM_Civirules_Action {
         }
       }
     }
-    $label = ts('Communication Preference(s) ') . implode(', ', $actionLabels) . ' ' . ts('switched') . ' ';
-    if ($actionParams['on_or_off'] == 1) {
-      $label .= ts('ON');
-    }
-    else {
-      $label .= 'OFF';
-    }
-    return $label;
+    return ts('Communication Preference(s) %1 switched %2', [
+      1 => implode(', ', $actionLabels),
+      2 => $actionParams['on_or_off'] == 1 ? ts('ON') : 'OFF',
+    ]);
   }
 
   /**

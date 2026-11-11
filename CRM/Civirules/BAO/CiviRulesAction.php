@@ -57,7 +57,6 @@ class CRM_Civirules_BAO_CiviRulesAction extends CRM_Civirules_DAO_CiviRulesActio
     $action = new CRM_Civirules_BAO_Action();
     $action->id = $actionId;
     $action->delete();
-    return;
   }
 
   /**

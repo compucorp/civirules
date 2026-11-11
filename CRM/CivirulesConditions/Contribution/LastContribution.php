@@ -42,36 +42,37 @@ class CRM_CivirulesConditions_Contribution_LastContribution extends CRM_Civirule
    * @access public
    */
   public function userFriendlyConditionParams() {
+    $days = $this->getComparisonValue();
     switch ($this->getOperator()) {
       case '=':
-        $label = 'Last contribution is %1 days ago';
+        $label = ts('Last contribution is %1 days ago', [1 => $days]);
         break;
 
       case '>':
-        $label = 'Last contribution is more than %1 days ago';
+        $label = ts('Last contribution is more than %1 days ago', [1 => $days]);
         break;
 
       case '<':
-        $label = 'Last contribution is less than %1 days ago';
+        $label = ts('Last contribution is less than %1 days ago', [1 => $days]);
         break;
 
       case '>=':
-        $label = 'Last contribution is more than %1 days ago or is %1 days ago';
+        $label = ts('Last contribution is more than %1 days ago or is %1 days ago', [1 => $days]);
         break;
 
       case '<=':
-        $label = 'Last contribution is less than %1 days ago or is %1 days ago';
+        $label = ts('Last contribution is less than %1 days ago or is %1 days ago', [1 => $days]);
         break;
 
       case '!=':
-        $label = 'Last contribution is not %1 days ago';
+        $label = ts('Last contribution is not %1 days ago', [1 => $days]);
         break;
 
       default:
         return '';
       break;
     }
-    return ts($label, [1 => $this->getComparisonValue()]);
+    return $label;
   }
 
   /**

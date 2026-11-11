@@ -217,7 +217,7 @@ abstract class CRM_CivirulesActions_GroupContact_RelatedGroupContact extends CRM
 
       case 'actionParamsHelp':
         return E::ts('All related contacts of the selected relationship types will be %1 the selected group.', ['1' => $direction])
-          . '<br /><strong>' . E::ts('Relationship type') . ':</strong><br />'
+          . '<br /><strong>' . E::ts('Relationship type:') . '</strong><br />'
           . E::ts('The relationship type to find target contacts.');
     }
 

@@ -16,7 +16,7 @@ class CRM_CivirulesConditions_Form_Contribution_IsPayLater extends CRM_Civirules
       'is pay later' => ts('is pay later'),
       'is not pay later' => ts('is not pay later'),
     ];
-    $this->addRadio('test', ts('Contribution') . ': ', $radioOptions);
+    $this->addRadio('test', ts('Contribution:'), $radioOptions);
 
     $this->addButtons([
       ['type' => 'next', 'name' => ts('Save'), 'isDefault' => TRUE],

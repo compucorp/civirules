@@ -65,7 +65,7 @@ class CRM_CivirulesConditions_Contact_HasPhone extends CRM_Civirules_Condition {
         //do nothing
       }
     }
-    return $phoneTypeLabel . ts(' and ') . $locationTypeLabel;
+    return ts('%1 and %2', [1 => $phoneTypeLabel, 2 => $locationTypeLabel]);
   }
 
   /**

@@ -272,10 +272,12 @@ abstract class CRM_CivirulesConditions_Generic_FieldValueChangeComparison extend
     if (is_array($comparisonValue)) {
       $comparisonValue = implode(", ", $comparisonValue);
     }
-    return E::ts('Old value  ')
-      . htmlentities(($this->getOriginalOperator())) . ' ' . htmlentities($originalComparisonValue)
-      . E::ts(' and new value ')
-      . htmlentities(($this->getOperator())) . ' ' . htmlentities($comparisonValue);
+    return E::ts('Old value %1 %2 and new value %3 %4', [
+      1 => htmlentities($this->getOriginalOperator()),
+      2 => htmlentities($originalComparisonValue),
+      3 => htmlentities($this->getOperator()),
+      4 => htmlentities($comparisonValue),
+    ]);
   }
 
   /**

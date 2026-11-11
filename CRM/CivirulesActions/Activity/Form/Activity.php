@@ -28,7 +28,7 @@ class CRM_CivirulesActions_Activity_Form_Activity extends CRM_CivirulesActions_F
 
     $this->addYesNo('send_email', 'Send Email to Assigned Contacts', FALSE, TRUE);
 
-    $delayList = ['' => ts(' - Use system date (default) - ')] + CRM_Civirules_Delay_Factory::getOptionList();
+    $delayList = ['' => ts('- Use system date (default) -')] + CRM_Civirules_Delay_Factory::getOptionList();
     $this->add('select', 'activity_date_time', ts('Set activity date'), $delayList);
     foreach (CRM_Civirules_Delay_Factory::getAllDelayClasses() as $delay_class) {
       $delay_class->addElements($this, 'activity_date_time', $this->rule);

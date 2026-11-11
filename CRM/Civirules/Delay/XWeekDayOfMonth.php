@@ -31,8 +31,8 @@ class CRM_Civirules_Delay_XWeekDayOfMonth extends CRM_Civirules_Delay_Delay {
   public function getDelayExplanation() {
     return ts('Delay to %1 %2 at %3:%4',
       [
-        1 => ts($this->week_offset),
-        2 => ts($this->day),
+        1 => $this->getWeekOffset()[$this->week_offset] ?? $this->week_offset,
+        2 => $this->getDays()[$this->day] ?? $this->day,
         3 => $this->time_hour,
         4 => $this->time_minute < 10 && strlen($this->time_minute) <= 1 ? '0' . $this->time_minute : $this->time_minute,
       ]);

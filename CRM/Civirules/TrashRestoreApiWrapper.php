@@ -34,7 +34,7 @@ class CRM_Civirules_TrashRestoreApiWrapper implements API_Wrapper {
       elseif (!$deleted && $deletedDB) {
         // if a not delete is asked and a delete is in the database it is restore
         $apiRequest['restored'] = TRUE;
-      };
+      }
     }
     return $apiRequest;
   }

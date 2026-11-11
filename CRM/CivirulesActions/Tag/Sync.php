@@ -224,15 +224,13 @@ class CRM_CivirulesActions_Tag_Sync extends CRM_Civirules_Action {
         return E::ts('Sync tags to related contacts.');
 
       case 'actionParamsHelp':
-        return E::ts('      <strong>Type:</strong><br />
-      <ul>
-        <li><strong>Copy</strong> means that tags who are present in <em>source</em> but not in the <em>target</em> will be <em>added</em>.</li>
-        <li><strong>Synchronize</strong> means that tags who are present in <em>target</em> but not in the <em>source</em> will be removed. And that tags who are present in <em>source</em> but not in the <em>target</em> will be <em>added</em>.</li>
-      </ul>
-      <strong>Tags:</strong><br />
-      The selected tags to check.<br />
-      <strong>Relationship type:</strong><br />
-      The relationship type to find target contacts.<br />');
+        return '<strong>' . E::ts('Type:') . '</strong><br /><ul>'
+          . '<li>' . E::ts('<strong>Copy</strong> means that tags who are present in <em>source</em> but not in the <em>target</em> will be <em>added</em>.') . '</li>'
+          . '<li>' . E::ts('<strong>Synchronize</strong> means that tags who are present in <em>target</em> but not in the <em>source</em> will be removed. And that tags who are present in <em>source</em> but not in the <em>target</em> will be <em>added</em>.') . '</li>'
+          . '</ul><strong>' . E::ts('Tags:') . '</strong><br />'
+          . E::ts('The selected tags to check.') . '<br />'
+          . '<strong>' . E::ts('Relationship type:') . '</strong><br />'
+          . E::ts('The relationship type to find target contacts.') . '<br />';
     }
 
     return $helpText ?? '';

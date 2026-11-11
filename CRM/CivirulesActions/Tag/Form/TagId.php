@@ -37,7 +37,7 @@ class CRM_CivirulesActions_Tag_Form_TagId extends CRM_CivirulesActions_Form_Form
 
       default:
         return [];
-    };
+    }
     $tags = $bao->getTree($tableName);
 
     $options = [];

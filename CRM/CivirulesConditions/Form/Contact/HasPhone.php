@@ -8,7 +8,7 @@
 class CRM_CivirulesConditions_Form_Contact_HasPhone extends CRM_CivirulesConditions_Form_Form {
 
   protected function getPhoneTypes() {
-    return [0 => ts(' - Any phone type -')] +
+    return [0 => ts('- Any phone type -')] +
       CRM_Core_OptionGroup::values('phone_type', FALSE, FALSE, FALSE, FALSE, 'label', FALSE);
   }
 

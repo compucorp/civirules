@@ -44,7 +44,6 @@ class CRM_CivirulesActions_Contact_Form_CommPref extends CRM_CivirulesActions_Fo
     }
     catch (CRM_Core_Exception $ex) {
     }
-    return;
   }
 
   /**

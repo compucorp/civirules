@@ -497,13 +497,13 @@ class CRM_Civirules_Utils {
    */
   public static function getActivityDateOperatorOptions() {
     return [
-      'equals',
-      'later than',
-      'later than or equal',
-      'earlier than',
-      'earlier than or equal',
-      'not equal',
-      'between',
+      ts('equals'),
+      ts('later than'),
+      ts('later than or equal'),
+      ts('earlier than'),
+      ts('earlier than or equal'),
+      ts('not equal'),
+      ts('between'),
     ];
   }
 
@@ -567,7 +567,7 @@ class CRM_Civirules_Utils {
         'condition_params' => $dao->condition_params,
         'is_active' => $dao->is_active,
       ];
-    };
+    }
 
     $dao = CRM_Core_DAO::executeQuery('SELECT action_id ,action_params, delay, ignore_condition_with_delay, is_active FROM civirule_rule_action WHERE rule_id = %1 ORDER BY id', [
       1 => [$ruleId, 'Integer'],

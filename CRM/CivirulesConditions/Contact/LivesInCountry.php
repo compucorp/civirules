@@ -122,10 +122,10 @@ class CRM_CivirulesConditions_Contact_LivesInCountry extends CRM_Civirules_Condi
       }
     }
     if (!empty($countryNames)) {
-      $text = ts('lives in one of') . ': ' . implode('; ', $countryNames);
+      $text = ts('lives in one of: %1', [1 => implode('; ', $countryNames)]);
     }
     else {
-      $text = ts('lives in one of') . ': ' . implode('; ', $this->conditionParams['country_id']);
+      $text = ts('lives in one of: %1', [1 => implode('; ', $this->conditionParams['country_id'])]);
 
     }
     if (isset($this->conditionParams['location_type_id']) && !empty($this->conditionParams['location_type_id'])) {

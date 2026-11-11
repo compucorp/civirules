@@ -16,7 +16,7 @@ class CRM_CivirulesConditions_Form_Contribution_IsRecurring extends CRM_Civirule
       'is recurring' => ts('is recurring'),
       'is not recurring' => ts('is not recurring'),
     ];
-    $this->addRadio('test', ts('Contribution') . ': ', $radioOptions);
+    $this->addRadio('test', ts('Contribution:'), $radioOptions);
 
     $this->addButtons([
       ['type' => 'next', 'name' => ts('Save'), 'isDefault' => TRUE],

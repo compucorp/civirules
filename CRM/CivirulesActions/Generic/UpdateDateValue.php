@@ -452,7 +452,11 @@ class CRM_CivirulesActions_Generic_UpdateDateValue extends CRM_Civirules_Action 
         return E::ts("For a 'Set' 'Operation', this action sets the value of the 'Target Field' to the value specified in the 'Operand'.");
 
       case 'actionParamsHelp':
-        return E::ts("For a 'Set' 'Operation', this action sets the value of the 'Target Field' to the value specified in the 'Operand'. The 'Operand' in this case can be any valid value that can be passed to the <a href=\"https://www.php.net/manual/en/datetime.construct.php\">DateTime::__construct</a> method.<br /><br />For all other 'Operations', this action takes the value from the 'Source Field', applies the 'Operation' and the 'Operand', and stores the result in the 'Target Field'. 'Operands' can be any valid input to the <a href=\"https://www.php.net/manual/en/datetime.modify.php\">DateTime::modify</a> method.{/ts}<br /><br />'Set to (global) maximum with modification' and 'Set to (global) minimum with modification' are only supported on Contact fields.");
+        return E::ts("For a 'Set' 'Operation', this action sets the value of the 'Target Field' to the value specified in the 'Operand'. The 'Operand' in this case can be any valid value that can be passed to the <a href=\"https://www.php.net/manual/en/datetime.construct.php\">DateTime::__construct</a> method.")
+          . '<br /><br />'
+          . E::ts("For all other 'Operations', this action takes the value from the 'Source Field', applies the 'Operation' and the 'Operand', and stores the result in the 'Target Field'. 'Operands' can be any valid input to the <a href=\"https://www.php.net/manual/en/datetime.modify.php\">DateTime::modify</a> method.")
+          . '<br /><br />'
+          . E::ts("'Set to (global) maximum with modification' and 'Set to (global) minimum with modification' are only supported on Contact fields.");
     }
 
     return $helpText ?? '';

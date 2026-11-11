@@ -80,15 +80,13 @@ function _validateParams($params) {
   if (isset($params['object_name']) && !empty($params['object_name'])) {
     $extensionConfig = CRM_Civirules_Config::singleton();
     if (!in_array($params['object_name'], $extensionConfig->getValidTriggerObjectNames())) {
-      return ts('ObjectName passed in parameters (' . $params['object_name']
-        . ')is not a valid object for a CiviRule Trigger');
+      return ts('ObjectName passed in parameters (%1) is not a valid object for a CiviRule Trigger', [1 => $params['object_name']]);
     }
   }
   if (isset($params['op']) && !empty($params['op'])) {
     $extensionConfig = CRM_Civirules_Config::singleton();
     if (!in_array($params['op'], $extensionConfig->getValidTriggerOperations())) {
-      return ts('Operation passed in parameters (' . $params['op']
-        . ')is not a valid operation for a CiviRule Trigger');
+      return ts('Operation passed in parameters (%1) is not a valid operation for a CiviRule Trigger', [1 => $params['op']]);
     }
   }
   if (!isset($params['id']) && CRM_Civirules_BAO_CiviRulesTrigger::triggerExists($params) == TRUE) {
