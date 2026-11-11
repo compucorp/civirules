@@ -111,10 +111,10 @@ class CRM_CivirulesConditions_Contact_HasActivityInCampaign extends CRM_Civirule
       }
     }
     if (!empty($activityTypeLabels)) {
-      $text = ts('has activities of type(s)') . ': ' . implode('; ', $activityTypeLabels);
+      $text = ts('has activities of type(s): %1', [1 => implode('; ', $activityTypeLabels)]);
     }
     else {
-      $text = ts('has activities of type(s)') . ': ' . implode('; ', $this->conditionParams['activity_type_id']);
+      $text = ts('has activities of type(s): %1', [1 => implode('; ', $this->conditionParams['activity_type_id'])]);
 
     }
     $campaignTitles = [];
@@ -129,14 +129,14 @@ class CRM_CivirulesConditions_Contact_HasActivityInCampaign extends CRM_Civirule
       }
     }
     if (!empty($campaignTitles)) {
-      $text .= ts(' in campaign(s)') . ': ' . implode('; ', $campaignTitles);
+      $text .= ' ' . ts('in campaign(s): %1', [1 => implode('; ', $campaignTitles)]);
     }
     else {
-      $text .= ts(' in campaign(s)') . ': ' . implode('; ', $this->conditionParams['campaign_id']);
+      $text .= ' ' . ts('in campaign(s): %1', [1 => implode('; ', $this->conditionParams['campaign_id'])]);
 
     }
     if (!empty($this->conditionParams['period'])) {
-      $text .= ' (' . ts('period') . ': ' . CRM_CivirulesConditions_Utils_Period::userFriendlyConditionParams($this->conditionParams) . ')';
+      $text .= ' (' . ts('period: %1', [1 => CRM_CivirulesConditions_Utils_Period::userFriendlyConditionParams($this->conditionParams)]) . ')';
     }
     return $text;
   }

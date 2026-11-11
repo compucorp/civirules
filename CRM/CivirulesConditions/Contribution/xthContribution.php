@@ -110,8 +110,7 @@ class CRM_CivirulesConditions_Contribution_xthContribution extends CRM_Civirules
       }
     }
     catch (CRM_Core_Exception $ex) {
-      Civi::log()->error(ts('Unexpected error from API Contribution getcount in ') . __METHOD__
-        . ts(', error message: ') . $ex->getMessage());
+      Civi::log()->error(ts('Unexpected error from API Contribution getcount in %1, error message: %2', [1 => __METHOD__, 2 => $ex->getMessage()]));
     }
     return FALSE;
   }
@@ -156,7 +155,7 @@ class CRM_CivirulesConditions_Contribution_xthContribution extends CRM_Civirules
     foreach ($this->conditionParams['financial_type'] as $financialType) {
       $finTypesTxt[] = $financialTypes[$financialType];
     }
-    return ts('Number of contributions of financial type ') . implode(' or ', $finTypesTxt)
+    return ts('Number of contributions of financial type %1', [1 => implode(' or ', $finTypesTxt)])
       . ' ' . $operators[$this->conditionParams['operator']] . ' '
       . $this->conditionParams['number_contributions'];
   }

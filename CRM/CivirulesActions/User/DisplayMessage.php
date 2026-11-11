@@ -18,7 +18,7 @@ class CRM_CivirulesActions_User_DisplayMessage extends CRM_Civirules_Action {
   public function processAction(CRM_Civirules_TriggerData_TriggerData $triggerData) {
     $action_params = $this->getActionParameters();
 
-    CRM_Core_Session::setStatus($action_params['message'], ts($action_params['title']), $action_params['type']);
+    CRM_Core_Session::setStatus($action_params['message'], $action_params['title'], $action_params['type']);
   }
 
   /**

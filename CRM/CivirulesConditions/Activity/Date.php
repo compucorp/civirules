@@ -30,8 +30,7 @@ class CRM_CivirulesConditions_Activity_Date extends CRM_Civirules_Condition {
         $activityDate = new DateTime($activityData['activity_date_time']);
       }
       catch (Exception $ex) {
-        Civi::log()->error(ts('Could not parse activity_date_time ') . $activityData['activity_date_time']
-          . ts(' into a DateTime object in ') . __METHOD__ . ts(', condition returned as FALSE'));
+        Civi::log()->error(ts('Could not parse activity_date_time %1 into a DateTime object in %2, condition returned as FALSE', [1 => $activityData['activity_date_time'], 2 => __METHOD__]));
         return FALSE;
       }
       if ($activityDate) {
@@ -41,7 +40,7 @@ class CRM_CivirulesConditions_Activity_Date extends CRM_Civirules_Condition {
             $toDate = new DateTime($this->conditionParams['activity_to_date']);
           }
           catch (Exception $ex) {
-            Civi::log()->error(ts('Could not parse either from date or to date from the condition params into a DateTime object in ') . __METHOD__ . ts(', condition returned as FALSE'));
+            Civi::log()->error(ts('Could not parse either from date or to date from the condition params into a DateTime object in %1, condition returned as FALSE', [1 => __METHOD__]));
             return FALSE;
           }
           if ($fromDate >= $activityDate && $toDate <= $activityDate) {
@@ -141,7 +140,7 @@ class CRM_CivirulesConditions_Activity_Date extends CRM_Civirules_Condition {
         return $compareDate;
       }
       catch (Exception $ex) {
-        Civi::log()->error(ts('Could not parse date ') . $this->conditionParams['activity_compare_date'] . ' in ' . __METHOD__);
+        Civi::log()->error(ts('Could not parse date %1 in %2', [1 => $this->conditionParams['activity_compare_date'], 2 => __METHOD__]));
       }
     }
     return FALSE;
@@ -156,7 +155,7 @@ class CRM_CivirulesConditions_Activity_Date extends CRM_Civirules_Condition {
   public function userFriendlyConditionParams() {
     $operatorOptions = CRM_Civirules_Utils::getActivityDateOperatorOptions();
     // @todo ts() usage here makes it difficult to correctly translate
-    $friendlyText = E::ts('Activity Date') . ' ' . ts($operatorOptions[$this->conditionParams['operator']]);
+    $friendlyText = E::ts('Activity Date') . ' ' . $operatorOptions[$this->conditionParams['operator']];
     if ($this->conditionParams['operator'] == 6) {
       try {
         $fromDate = new DateTime($this->conditionParams['activity_from_date']);

@@ -108,7 +108,7 @@ class CRM_CivirulesConditions_ContributionRecur_xthContribution extends CRM_Civi
         $operator = 'is equal to';
         break;
     }
-    return ts('Contribution number of a recurring ') . $operator . ' ' . $this->conditionParams['no_of_recurring'];
+    return ts('Contribution number of a recurring %1 %2', [1 => $operator, 2 => $this->conditionParams['no_of_recurring']]);
   }
 
   /**

@@ -19,7 +19,7 @@ class CRM_Civirules_SaveUpgrade2035 {
    */
   public function __construct($triggerId) {
     if (empty($triggerId)) {
-      throw new Exception(E::ts('Can not process empty trigger id in ') . __METHOD__);
+      throw new Exception(E::ts('Can not process empty trigger id in %1', [1 => __METHOD__]));
     }
     $this->_triggerId = (int) $triggerId;
   }
@@ -33,7 +33,7 @@ class CRM_Civirules_SaveUpgrade2035 {
     $requiredTables = ['civirule_pre210_rule', 'civirule_pre210_rule_action', 'civirule_pre210_rule_condition'];
     foreach ($requiredTables as $requiredTable) {
       if (!CRM_Core_DAO::checkTableExists($requiredTable)) {
-        Civi::log()->error(E::ts('Could not find required table ') . $requiredTable . ", triggers on Case Added not saved but written to log!");
+        Civi::log()->error(E::ts('Could not find required table %1, triggers on Case Added not saved but written to log!', [1 => $requiredTable]));
         $tablesExist = FALSE;
       }
       else {
@@ -89,7 +89,7 @@ class CRM_Civirules_SaveUpgrade2035 {
     else {
       $ruleArray = CRM_Civirules_Utils::moveDaoToArray($rule);
       Civi::log()->warning(E::ts('The rule below will be deleted during the Civirules upgrade to release 2.10:'));
-      Civi::log()->warning(E::ts('Data from table civirule_rule: ') . json_encode($ruleArray));
+      Civi::log()->warning(E::ts('Data from table civirule_rule: %1', [1 => json_encode($ruleArray)]));
     }
   }
 
@@ -124,7 +124,7 @@ class CRM_Civirules_SaveUpgrade2035 {
     }
     else {
       $actionArray = CRM_Civirules_Utils::moveDaoToArray($action);
-      Civi::log()->warning(E::ts('Data from table civirule_rule_action: ') . json_encode($actionArray));
+      Civi::log()->warning(E::ts('Data from table civirule_rule_action: %1', [1 => json_encode($actionArray)]));
     }
   }
 
@@ -158,7 +158,7 @@ class CRM_Civirules_SaveUpgrade2035 {
     }
     else {
       $conditionArray = CRM_Civirules_Utils::moveDaoToArray($condition);
-      Civi::log()->warning(E::ts('Data from table civirule_rule_condition: ') . json_encode($conditionArray));
+      Civi::log()->warning(E::ts('Data from table civirule_rule_condition: %1', [1 => json_encode($conditionArray)]));
     }
   }
 

@@ -25,7 +25,7 @@ class CRM_CivirulesConditions_Form_Contribution_SpecificAmount extends CRM_Civir
     $countTypeList[2] = "count all contributions (one-time and recurring)";
 
     $financialTypes = CRM_Civirules_Utils::getFinancialTypes();
-    $financialTypes[0] = ts(' - any -');
+    $financialTypes[0] = ts('- any -');
     asort($financialTypes);
 
     $this->add('hidden', 'rule_condition_id');

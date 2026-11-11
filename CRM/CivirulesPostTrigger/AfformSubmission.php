@@ -108,8 +108,7 @@ class CRM_CivirulesPostTrigger_AfformSubmission extends CRM_Civirules_Trigger_Po
       case 'triggerParamsHelp':
         switch ($this->getOp()) {
           case 'create|edit':
-            return E::ts('Choose the Formbuilder forms to trigger on. The first Entity of each type will 
-            be available as context for the rule (eg. for conditions/actions etc). Eg. Individual1=Contact,Activity1=Activity,Case1=Case etc.')
+            return E::ts('Choose the Formbuilder forms to trigger on. The first Entity of each type will be available as context for the rule (eg. for conditions/actions etc). Eg. Individual1=Contact,Activity1=Activity,Case1=Case etc.')
               . '<br> ' . E::ts('Select if you want to trigger on Create and/or Edit');
 
           case 'delete':

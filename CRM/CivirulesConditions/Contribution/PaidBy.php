@@ -120,8 +120,7 @@ class CRM_CivirulesConditions_Contribution_PaidBy extends CRM_Civirules_Conditio
       }
     }
     catch (CRM_Core_Exception $ex) {
-      $logMessage = ts('Could not find payment_instruments in ') . __METHOD__
-        . ts(', error from API OptionValue get: ') . $ex->getMessage();
+      $logMessage = ts('Could not find payment_instruments in %1, error from API OptionValue get: %2', [1 => __METHOD__, 2 => $ex->getMessage()]);
       Civi::log()->debug($logMessage);
     }
     if (!empty($paymentNames)) {

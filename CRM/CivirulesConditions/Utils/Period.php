@@ -152,7 +152,7 @@ class CRM_CivirulesConditions_Utils_Period {
 
     $replacements = self::getReplacementOptions();
     foreach ($replacements as $replacement_key => $replacement_periods) {
-      $form->add('text', $replacement_key, E::ts($replacement_key));
+      $form->add('text', $replacement_key, $replacement_key);
     }
     $form->assign('period_replacements', $replacements);
     $form->assign('period_replacements_by_period', json_encode(self::getReplacementOptionsByPeriod()));

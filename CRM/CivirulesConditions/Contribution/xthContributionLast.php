@@ -110,8 +110,7 @@ class CRM_CivirulesConditions_Contribution_xthContributionLast extends CRM_Civir
       }
     }
     catch (CRM_Core_Exception $ex) {
-      Civi::log()->error(ts('Unexpected error from API Contribution getcount in ') . __METHOD__
-        . ts(', error message: ') . $ex->getMessage());
+      Civi::log()->error(ts('Unexpected error from API Contribution getcount in %1, error message: %2', [1 => __METHOD__, 2 => $ex->getMessage()]));
     }
     return FALSE;
   }
@@ -163,9 +162,12 @@ class CRM_CivirulesConditions_Contribution_xthContributionLast extends CRM_Civir
       $statusesTxt[] = $statuses[$status];
     }
     $units = CRM_CivirulesConditions_Form_Contribution_xthContributionLast::getIntervalUnits();
-    return ts('Number of ') . implode(' or ', $statusesTxt) . ts(' contributions in the last ')
-      . $this->conditionParams['interval'] . ' ' . $units[$this->conditionParams['interval_unit']]
-      . ts(' of financial type ') . implode(' or ', $finTypesTxt)
+    return ts('Number of %1 contributions in the last %2 %3 of financial type %4', [
+      1 => implode(' or ', $statusesTxt),
+      2 => $this->conditionParams['interval'],
+      3 => $units[$this->conditionParams['interval_unit']],
+      4 => implode(' or ', $finTypesTxt),
+    ])
       . ' ' . $operators[$this->conditionParams['operator']] . ' '
       . $this->conditionParams['number_contributions'];
   }

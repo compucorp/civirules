@@ -226,7 +226,7 @@ class CRM_CivirulesConditions_Membership_ContactHasMembership extends CRM_Civiru
         }
         $msg[] = $dateMsg;
       }
-    };
+    }
     $label .= implode('<li>', $msg) . "</ul>";
 
     return trim($label);

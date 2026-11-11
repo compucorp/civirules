@@ -48,7 +48,7 @@ class CRM_Civirules_Delay_XWeekDay extends CRM_Civirules_Delay_Delay {
     $offsets = $this->getWeekOffset();
     return ts('Delay to %1 of %2 at %3:%4',
       [
-        1 => ts($this->day),
+        1 => $this->getDays()[$this->day] ?? $this->day,
         2 => $offsets[$this->week_offset],
         3 => $this->time_hour,
         4 => $this->time_minute < 10 && strlen($this->time_minute) <= 1 ? '0' . $this->time_minute : $this->time_minute,

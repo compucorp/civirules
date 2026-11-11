@@ -453,7 +453,9 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
         $this->executeSqlFile('sql/createUpgrade2035Tables.sql');
         $pre210 = new CRM_Civirules_SaveUpgrade2035($triggerId);
         $pre210->saveOldRecords();
-        CRM_Core_Session::setStatus(E::ts("The upgrade has deleted ") . $count . E::ts(" rules with trigger Case is added. \n\n These rules and their data have been saved in tables civirule_per210_rule, civirule_pre210_rule_action and civirule_pre210_condition. \n\n You need to manually re-create those rules with the trigger Case Activitity added with condition activity_type is Open Case (see https://lab.civicrm.org/extensions/civirules/issues/45"), E::ts("Upgrade has DELETED rules!"), "info");
+        CRM_Core_Session::setStatus(E::ts('The upgrade has deleted %1 rules with trigger Case is added.', [1 => $count])
+          . "\n\n" . E::ts('These rules and their data have been saved in tables civirule_per210_rule, civirule_pre210_rule_action and civirule_pre210_condition.')
+          . "\n\n" . E::ts('You need to manually re-create those rules with the trigger Case Activitity added with condition activity_type is Open Case (see https://lab.civicrm.org/extensions/civirules/issues/45)'), E::ts("Upgrade has DELETED rules!"), "info");
         // delete all current rules with trigger case added
         CRM_Core_DAO::executeQuery("DELETE FROM civirule_rule  WHERE trigger_id = %1", [1 => [$triggerId, "Integer"]]);
       }
@@ -489,7 +491,6 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
     $className = "CRM_CivirulesConditions_Contact_HasTag";
     $conditionId = CRM_Core_DAO::singleValueQuery("SELECT id FROM civirule_condition WHERE name = %1", [
       1 => [$conditionName, "String"],
-      2 => [$className, "String"],
     ]);
     if ($conditionId) {
       // check if there are any usages of this condition and if so, warn user
@@ -497,8 +498,7 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
         JOIN civirule_rule AS b ON a.rule_id = b.id WHERE a.condition_id = %1";
       $dao = CRM_Core_DAO::executeQuery($query, [1 => [(int) $conditionId, "Integer"]]);
       while ($dao->fetch()) {
-        $message = E::ts("The condition Entity Has/Does Not Have Tag is used in the rule ") . $dao->label . E::ts(" (rule ID ") . $dao->rule_id
-          . E::ts(") but this condition is now changed to Contact Has/Does Not Have Tag. Please inspect this rule to see if the configuration is still applicable");
+        $message = E::ts('The condition Entity Has/Does Not Have Tag is used in the rule %1 (rule ID %2) but this condition is now changed to Contact Has/Does Not Have Tag. Please inspect this rule to see if the configuration is still applicable', [1 => $dao->label, 2 => $dao->rule_id]);
         Civi::log()->warning($message);
         CRM_Core_Session::setStatus($message, E::ts("Condition on rule [%1] changed", [1 => $dao->rule_id]), 'error');
       }

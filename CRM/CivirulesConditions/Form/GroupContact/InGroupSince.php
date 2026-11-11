@@ -23,7 +23,7 @@ class CRM_CivirulesConditions_Form_GroupContact_InGroupSince extends CRM_Civirul
       'longer' => E::ts('longer than'),
       'shorter' => E::ts('shorter than'),
     ];
-    $this->addRadio('operator', E::ts('longer/shorter than') . ': ', $operatorOptions, [], " ", TRUE);
+    $this->addRadio('operator', E::ts('longer/shorter than:'), $operatorOptions, [], " ", TRUE);
     $this->add('text', 'number', E::ts('number'));
     $this->addRule('number', 'Number has to be a whole number', 'numeric');
     $this->addRule('number', 'Number has to be a whole number', 'nopunctuation');

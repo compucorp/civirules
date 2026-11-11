@@ -53,7 +53,7 @@ class CRM_CivirulesConditions_EntityTag_TagId extends CRM_Civirules_Condition {
             'id' => $tagId,
           ]);
       }
-      return ts('Tag for Contact is one of selected: ') . implode(', ', $tagLabels);
+      return ts('Tag for Contact is one of selected: %1', [1 => implode(', ', $tagLabels)]);
     }
     return '';
   }

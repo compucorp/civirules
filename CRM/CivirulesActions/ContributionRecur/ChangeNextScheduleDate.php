@@ -169,13 +169,11 @@ class CRM_CivirulesActions_ContributionRecur_ChangeNextScheduleDate extends CRM_
         return E::ts('This action will change the next scheduled date for a recurring contribution.');
 
       case 'actionParamsHelp':
-        return E::ts('This action will change the next scheduled date for a recurring contribution. Do not include both fields as it priori
-tizes the first <strong>options</strong>.
-<br/<br/>
-It is important to choose either a <strong>relative option</strong> or enter your own date. You can also use the syntax of <a href="https:/
-/www.php.net/manual/en/function.strtotime.php" target="_blank">strtotime</a> to derive better dates.
-<br /><br />
-For example: +1 day, +1 week, etc.');
+        return E::ts('This action will change the next scheduled date for a recurring contribution. Do not include both fields as it prioritizes the first <strong>options</strong>.')
+          . '<br /><br />'
+          . E::ts('It is important to choose either a <strong>relative option</strong> or enter your own date. You can also use the syntax of <a href="https://www.php.net/manual/en/function.strtotime.php" target="_blank">strtotime</a> to derive better dates.')
+          . '<br /><br />'
+          . E::ts('For example: +1 day, +1 week, etc.');
     }
 
     return $helpText ?? '';

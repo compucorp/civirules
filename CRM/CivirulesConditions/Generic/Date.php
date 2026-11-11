@@ -61,8 +61,7 @@ class CRM_CivirulesConditions_Generic_Date extends CRM_Civirules_Condition {
         $activityDate = new DateTime($entityData[$source_field_id]);
       }
       catch (Exception $ex) {
-        Civi::log()->error(ts('Could not parse activity_date_time ') . $entityData[$source_field_id]
-          . ts(' into a DateTime object in ') . __METHOD__ . ts(', condition returned as false'));
+        Civi::log()->error(ts('Could not parse activity_date_time %1 into a DateTime object in %2, condition returned as false', [1 => $entityData[$source_field_id], 2 => __METHOD__]));
         return FALSE;
       }
 
@@ -75,7 +74,7 @@ class CRM_CivirulesConditions_Generic_Date extends CRM_Civirules_Condition {
             $toDate = new DateTime($this->conditionParams['activity_to_date']);
           }
           catch (Exception $ex) {
-            Civi::log()->error(ts('Could not parse either from date or to date from the condition params into a DateTime object in ') . __METHOD__ . ts(', condition returned as false'));
+            Civi::log()->error(ts('Could not parse either from date or to date from the condition params into a DateTime object in %1, condition returned as false', [1 => __METHOD__]));
             return FALSE;
           }
 
@@ -209,7 +208,7 @@ class CRM_CivirulesConditions_Generic_Date extends CRM_Civirules_Condition {
 
         }
         catch (Exception $ex) {
-          Civi::log()->error(ts('Unable to field or contact to use ') . ' in ' . __METHOD__);
+          Civi::log()->error(ts('Unable to field or contact to use in %1', [1 => __METHOD__]));
           return FALSE;
         }
         // some fixed falue
@@ -222,7 +221,7 @@ class CRM_CivirulesConditions_Generic_Date extends CRM_Civirules_Condition {
 
       }
       else {
-        Civi::log()->error(ts('Invalid comparison type ') . ' in ' . __METHOD__);
+        Civi::log()->error(ts('Invalid comparison type in %1', [1 => __METHOD__]));
         return FALSE;
       }
 
@@ -254,7 +253,7 @@ class CRM_CivirulesConditions_Generic_Date extends CRM_Civirules_Condition {
         return $compareDate;
       }
       catch (Exception $ex) {
-        Civi::log()->error(ts('Could not parse date ') . $this->conditionParams['activity_compare_date'] . ' in ' . __METHOD__);
+        Civi::log()->error(ts('Could not parse date %1 in %2', [1 => $this->conditionParams['activity_compare_date'], 2 => __METHOD__]));
       }
     }
 
@@ -350,13 +349,13 @@ class CRM_CivirulesConditions_Generic_Date extends CRM_Civirules_Condition {
       $friendlyText = ts("Activity Date");
     }
 
-    $friendlyText .= ' ' . ts($operatorOptions[$this->conditionParams['operator']]);
+    $friendlyText .= ' ' . $operatorOptions[$this->conditionParams['operator']];
 
     if ($this->conditionParams['operator'] == 6) {
       try {
         $fromDate = new DateTime($this->conditionParams['activity_from_date']);
         $toDate = new DateTime($this->conditionParams['activity_to_date']);
-        $friendlyText .= ' ' . $fromDate->format('j F Y') . ts(' and ') . $toDate->format('j F Y');
+        $friendlyText .= ' ' . ts('%1 and %2', [1 => $fromDate->format('j F Y'), 2 => $toDate->format('j F Y')]);
       }
       catch (Exception $ex) {
       }

@@ -244,7 +244,7 @@ class CRM_CivirulesConditions_ContributionRecur_Membership extends CRM_Civirules
         }
         $msg[] = $dateMsg;
       }
-    };
+    }
     $label .= implode('<li>', $msg) . "</ul>";
 
     return trim($label);

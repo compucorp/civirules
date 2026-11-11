@@ -330,7 +330,7 @@ class CRM_CivirulesActions_Activity_Add extends CRM_CivirulesActions_Generic_Api
       if ($params['activity_date_time'] != 'null') {
         $delayClass = unserialize(($params['activity_date_time']));
         if ($delayClass instanceof CRM_Civirules_Delay_Delay) {
-          $return .= '<br>' . ts('Activity date time') . ': ' . $delayClass->getDelayExplanation();
+          $return .= '<br>' . ts('Activity date time: %1', [1 => $delayClass->getDelayExplanation()]);
         }
       }
     }
