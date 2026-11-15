@@ -436,7 +436,11 @@ abstract class CRM_CivirulesConditions_Generic_ValueComparison extends CRM_Civir
    * @return string
    */
   public function userFriendlyConditionParams() {
-    return htmlentities(($this->getOperator())) . ' ' . htmlentities($this->getComparisonValue());
+    $value = $this->getComparisonValue();
+    if (is_array($value)) {
+      $value = implode(', ', $value);
+    }
+    return htmlentities(($this->getOperator())) . ' ' . htmlentities($value);
   }
 
   /**
