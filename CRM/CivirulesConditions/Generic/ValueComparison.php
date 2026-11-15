@@ -377,16 +377,15 @@ abstract class CRM_CivirulesConditions_Generic_ValueComparison extends CRM_Civir
    * @return bool
    */
   protected function containsAllOf($leftValues, $rightValues) {
-    $foundValues = [];
-    foreach ($leftValues as $leftVaue) {
-      if (in_array($leftVaue, $rightValues)) {
-        $foundValues[] = $leftVaue;
+    if (count($rightValues) === 0) {
+      return FALSE;
+    }
+    foreach ($rightValues as $rightValue) {
+      if (!in_array($rightValue, $leftValues)) {
+        return FALSE;
       }
     }
-    if (count($foundValues) > 0 && count($foundValues) == count($rightValues)) {
-      return TRUE;
-    }
-    return FALSE;
+    return TRUE;
   }
 
   /**
