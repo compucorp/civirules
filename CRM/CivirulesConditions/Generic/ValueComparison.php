@@ -395,12 +395,7 @@ abstract class CRM_CivirulesConditions_Generic_ValueComparison extends CRM_Civir
    * @return bool
    */
   protected function notContainsAllOf($leftValues, $rightValues) {
-    foreach ($rightValues as $rightValue) {
-      if (in_array($rightValue, $leftValues)) {
-        return FALSE;
-      }
-    }
-    return TRUE;
+    return !$this->containsAllOf($leftValues, $rightValues);
   }
 
   /**
