@@ -78,7 +78,9 @@ class CRM_CivirulesConditions_Generic_Date extends CRM_Civirules_Condition {
             return FALSE;
           }
 
-          if ($fromDate >= $activityDate && $toDate <= $activityDate) {
+          // The to date has no time, so the interval ends with that day.
+          $toDate->modify('tomorrow');
+          if ($fromDate <= $activityDate && $activityDate < $toDate) {
             return TRUE;
           }
 

@@ -43,7 +43,9 @@ class CRM_CivirulesConditions_Activity_Date extends CRM_Civirules_Condition {
             Civi::log()->error(ts('Could not parse either from date or to date from the condition params into a DateTime object in %1, condition returned as FALSE', [1 => __METHOD__]));
             return FALSE;
           }
-          if ($fromDate >= $activityDate && $toDate <= $activityDate) {
+          // The to date has no time, so the interval ends with that day.
+          $toDate->modify('tomorrow');
+          if ($fromDate <= $activityDate && $activityDate < $toDate) {
             return TRUE;
           }
         }
