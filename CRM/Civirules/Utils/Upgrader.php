@@ -2,6 +2,7 @@
 
 use Civi\Api4\CiviRulesAction;
 use Civi\Api4\CiviRulesCondition;
+use Civi\Api4\CiviRulesRuleCondition;
 use Civi\Api4\CiviRulesTrigger;
 
 /**
@@ -128,6 +129,59 @@ class CRM_Civirules_Utils_Upgrader {
         ->setMatch(['name'])
         ->execute();
     }
+  }
+
+  /**
+   * Store every status condition's params in the current shape.
+   *
+   * From 3.36.0 setRuleConditionData() saved migrated params as a serialized
+   * string through API4, which stores [0 => string] because condition_params is
+   * a serialized field. Each later evaluation wrapped that again and added
+   * status_id => [NULL], so the condition never matched.
+   */
+  public static function repairStatusConditionParams(): void {
+    $ruleConditions = CiviRulesRuleCondition::get(FALSE)
+      ->addSelect('id', 'condition_params', 'condition_id.class_name')
+      ->execute();
+    foreach ($ruleConditions as $ruleCondition) {
+      $className = $ruleCondition['condition_id.class_name'];
+      $storedParams = $ruleCondition['condition_params'];
+      if (empty($storedParams) || !is_array($storedParams) || empty($className)
+        || !is_subclass_of($className, CRM_CivirulesConditions_Generic_Status::class)) {
+        continue;
+      }
+      $params = $storedParams;
+      while (self::isWrappedStatusConditionParams($params)) {
+        $unwrapped = unserialize($params[0], ['allowed_classes' => FALSE]);
+        if (!is_array($unwrapped)) {
+          break;
+        }
+        $params = $unwrapped;
+      }
+      $params = (new $className())->normaliseConditionParams($params);
+      if ($params !== $storedParams) {
+        CiviRulesRuleCondition::update(FALSE)
+          ->addValue('condition_params', $params)
+          ->addWhere('id', '=', $ruleCondition['id'])
+          ->execute();
+      }
+    }
+  }
+
+  /**
+   * Whether status condition params have the shape described in
+   * repairStatusConditionParams(): [0 => string], plus status_id => [NULL]
+   * from the second evaluation on.
+   *
+   * @param array $params
+   *
+   * @return bool
+   */
+  private static function isWrappedStatusConditionParams(array $params): bool {
+    if (!isset($params[0]) || !is_string($params[0])) {
+      return FALSE;
+    }
+    return count($params) === 1 || (count($params) === 2 && ($params['status_id'] ?? NULL) === [NULL]);
   }
 
 }
