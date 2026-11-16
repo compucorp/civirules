@@ -182,12 +182,12 @@ function civirules_is_contact_trash_post(string $op, string $objectName, $object
 }
 
 /**
- * Tracks whether civi.dao.postUpdate already handled a contact edit so
+ * Tracks whether civi.dao.postUpdate already handled a contact being trashed so
  * hook_civicrm_post neither misses contactTrash() nor double-fires on save().
  */
 function civirules_contact_postupdate_handled(string $action, ?string $objectName, $objectId): bool {
   static $handled = [];
-  if (!_civirules_is_contact($objectName) || empty($objectId)) {
+  if (empty($objectId) || !_civirules_is_contact($objectName)) {
     return FALSE;
   }
   $key = (int) $objectId;
@@ -212,7 +212,7 @@ function civirules_contact_postupdate_handled(string $action, ?string $objectNam
  * Check if an entity name refers to Contact or one of its basic contact types.
  */
 function _civirules_is_contact(?string $entityName): bool {
-  return $entityName === 'Contact' || isset(CRM_Contact_BAO_ContactType::basicTypeInfo(TRUE)[$entityName]);
+  return in_array($entityName, ['Contact', 'Individual', 'Household', 'Organization'], TRUE);
 }
 
 /**
@@ -281,7 +281,11 @@ function civirules_trigger_postupdate($event) {
   $objectName = CRM_Civirules_Utils::getObjectNameFromObject($event->object);
   $eventID = $event->eventID ?? 1;
   if (!civirules_use_posthook('edit', $objectName, $event->object->id, $event->object)) {
-    civirules_contact_postupdate_handled('mark', $objectName, $event->object->id);
+    // Only a save that trashes the contact makes the trash post hook redundant;
+    // any other save of it during contactTrash() must not suppress that hook.
+    if (!empty($event->object->is_deleted)) {
+      civirules_contact_postupdate_handled('mark', $objectName, $event->object->id);
+    }
     civirules_instanciate_post_trigger('edit', $objectName, $event->object->id, $event->object, $eventID);
   }
 }

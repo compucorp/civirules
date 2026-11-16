@@ -787,9 +787,7 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
    */
   public function upgrade_3011() {
     $this->ctx->log->info('Applying update 3011 - switch contact trash/restore triggers to op=edit');
-    CRM_Core_DAO::executeQuery(
-      "UPDATE `civirule_trigger` SET `op` = 'edit' WHERE `name` IN ('trashed_contact', 'restored_contact', 'trashed_individual', 'restored_individual', 'trashed_household', 'restored_household', 'trashed_organization', 'restored_organization')"
-    );
+    CRM_Civirules_Utils_Upgrader::insertTriggersFromJson(E::path('sql/triggers.json'));
     return TRUE;
   }
 

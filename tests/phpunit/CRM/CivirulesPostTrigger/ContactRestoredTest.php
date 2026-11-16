@@ -3,6 +3,7 @@
 use Civi\Api4\CiviRulesAction;
 use Civi\Api4\CiviRulesRule;
 use Civi\Api4\CiviRulesRuleAction;
+use Civi\Api4\CiviRulesRuleLog;
 use Civi\Api4\CiviRulesTrigger;
 use Civi\Api4\Contact;
 use Civi\Api4\EntityTag;
@@ -108,6 +109,14 @@ class CRM_CivirulesPostTrigger_ContactRestoredTest extends \PHPUnit\Framework\Te
       ->count();
   }
 
+  private function countRuleExecutions(int $contactId): int {
+    return CiviRulesRuleLog::get(FALSE)
+      ->addWhere('rule_id', '=', $this->ruleId)
+      ->addWhere('contact_id', '=', $contactId)
+      ->execute()
+      ->count();
+  }
+
   public function testApi4ContactRestoreFiresRule(): void {
     $contactId = $this->createContact('ToRestore', TRUE);
 
@@ -117,6 +126,7 @@ class CRM_CivirulesPostTrigger_ContactRestoredTest extends \PHPUnit\Framework\Te
       ->execute();
 
     $this->assertTrue($this->hasTagApplied($contactId));
+    $this->assertSame(1, $this->countRuleExecutions($contactId));
   }
 
   public function testApi4ContactUpdateWithoutRestoringDoesNotFireRule(): void {

@@ -3,6 +3,7 @@
 use Civi\Api4\CiviRulesAction;
 use Civi\Api4\CiviRulesRule;
 use Civi\Api4\CiviRulesRuleAction;
+use Civi\Api4\CiviRulesRuleLog;
 use Civi\Api4\CiviRulesTrigger;
 use Civi\Api4\Contact;
 use Civi\Api4\EntityTag;
@@ -114,6 +115,14 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
       ->count();
   }
 
+  private function countRuleExecutions(int $contactId): int {
+    return CiviRulesRuleLog::get(FALSE)
+      ->addWhere('rule_id', '=', $this->ruleId)
+      ->addWhere('contact_id', '=', $contactId)
+      ->execute()
+      ->count();
+  }
+
   private function newTrigger(): CRM_CivirulesPostTrigger_ContactTrashed {
     $trigger = new CRM_CivirulesPostTrigger_ContactTrashed();
     $trigger->setRuleId($this->ruleId);
@@ -175,6 +184,32 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
       ->execute();
 
     $this->assertTrue($this->hasTagApplied($contactId));
+    $this->assertSame(1, $this->countRuleExecutions($contactId));
+  }
+
+  public function testApi4ContactDeleteFiresRuleWhenPreHookSavesContact(): void {
+    $contactId = $this->createContact('Api4DeleteTouched');
+    // Another extension saving the contact while it is being trashed must not
+    // be mistaken for the save that trashed it.
+    $listener = function ($event) use ($contactId) {
+      if ($event->action === 'edit' && $event->id == $contactId && !empty($event->params['is_deleted'])) {
+        $dao = new CRM_Contact_DAO_Contact();
+        $dao->id = $contactId;
+        $dao->nick_name = 'Touched';
+        $dao->save();
+      }
+    };
+    \Civi::dispatcher()->addListener('hook_civicrm_pre', $listener, -100);
+    try {
+      Contact::delete(FALSE)
+        ->addWhere('id', '=', $contactId)
+        ->execute();
+    }
+    finally {
+      \Civi::dispatcher()->removeListener('hook_civicrm_pre', $listener);
+    }
+
+    $this->assertSame(1, $this->countRuleExecutions($contactId));
   }
 
   public function testApi4ContactUpdateIsDeletedFiresRule(): void {
@@ -186,6 +221,7 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
       ->execute();
 
     $this->assertTrue($this->hasTagApplied($contactId));
+    $this->assertSame(1, $this->countRuleExecutions($contactId));
   }
 
   public function testApi4ContactUpdateWithoutTrashingDoesNotFireRule(): void {
