@@ -1,5 +1,16 @@
 # CHANGELOG
 
+# Version 3.46.0 (unreleased)
+
+**Run the extension upgrade:** the contact trashed/restored triggers only fire after it. Existing rules on those triggers will start firing, including when a dedupe merge trashes the duplicate contact.
+
+* [!425](https://lab.civicrm.org/extensions/civirules/-/merge_requests/425) Fix the contact trashed/restored triggers, which only fired for APIv3 Contact.create
+* [!424](https://lab.civicrm.org/extensions/civirules/-/merge_requests/424) Show the compare values of a multi-value operator in the rule text
+* [!423](https://lab.civicrm.org/extensions/civirules/-/merge_requests/423) Fix the between operator of the date conditions
+* [!422](https://lab.civicrm.org/extensions/civirules/-/merge_requests/422) Make "not contains all of" the negation of "contains all of"
+* [!421](https://lab.civicrm.org/extensions/civirules/-/merge_requests/421) Check every compare value in "contains all of"
+* [!418](https://lab.civicrm.org/extensions/civirules/-/merge_requests/418) Fix civilint violations from the CiviCRM ts() sniffs
+
 # Version 3.45.0 (2026-11-03)
 
 **Requires CiviCRM 6.16 or later.**
