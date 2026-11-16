@@ -9,24 +9,22 @@ use Civi\Api4\EntityTag;
 use Civi\Api4\Tag;
 use Civi\Test\CiviEnvBuilder;
 use Civi\Test\HeadlessInterface;
-use Civi\Test\TransactionalInterface;
 
 /**
  * Test CRM_CivirulesPostTrigger_ContactTrashed.
  *
- * The trigger's own logic is a single guard clause - it should only fire the
- * rule engine (and therefore run the rule's actions) when the objectRef passed
- * in from the post hook is actually flagged as deleted. This exercises that
- * guard end-to-end via a real rule + action, rather than a mock, so it also
- * proves the trigger resolves the correct contact/entity id for the trigger data.
- *
  * @group headless
  */
-class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\TestCase implements HeadlessInterface, TransactionalInterface {
+class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\TestCase implements HeadlessInterface {
 
   private int $ruleId;
 
   private int $tagId;
+
+  /**
+   * @var int[]
+   */
+  private array $createdContactIds = [];
 
   public function setUpHeadless(): CiviEnvBuilder {
     return \Civi\Test::headless()
@@ -36,6 +34,7 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
 
   public function setUp(): void {
     parent::setUp();
+    \Civi::$statics[CRM_Civirules_BAO_CiviRulesRule::class]['findRulesByObjectNameAndOp'] = [];
 
     $triggerTypeId = CiviRulesTrigger::get(FALSE)
       ->addWhere('name', '=', 'trashed_contact')
@@ -45,14 +44,14 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
       ->execute()->first()['id'];
 
     $this->tagId = Tag::create(FALSE)
-      ->addValue('name', 'PHPUnit Trashed Tag')
+      ->addValue('name', 'PHPUnit Trashed Tag ' . uniqid('', TRUE))
       ->addValue('used_for', ['civicrm_contact'])
       ->execute()->first()['id'];
 
     $this->ruleId = CiviRulesRule::create(FALSE)
       ->setValues([
         'label' => 'PHPUnit Contact Trashed Rule',
-        'name' => 'phpunit_contact_trashed_rule',
+        'name' => 'phpunit_contact_trashed_rule_' . uniqid('', TRUE),
         'trigger_id' => $triggerTypeId,
         'is_active' => TRUE,
       ])
@@ -69,15 +68,34 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
   }
 
   public function tearDown(): void {
+    if ($this->createdContactIds) {
+      Contact::delete(FALSE)
+        ->addWhere('id', 'IN', $this->createdContactIds)
+        ->setUseTrash(FALSE)
+        ->execute();
+    }
+    if (!empty($this->ruleId)) {
+      CiviRulesRule::delete(FALSE)
+        ->addWhere('id', '=', $this->ruleId)
+        ->execute();
+    }
+    if (!empty($this->tagId)) {
+      Tag::delete(FALSE)
+        ->addWhere('id', '=', $this->tagId)
+        ->execute();
+    }
+    \Civi::$statics[CRM_Civirules_BAO_CiviRulesRule::class]['findRulesByObjectNameAndOp'] = [];
     parent::tearDown();
   }
 
   private function createContact(string $firstName): int {
-    return Contact::create(FALSE)
+    $id = Contact::create(FALSE)
       ->addValue('contact_type', 'Individual')
       ->addValue('first_name', $firstName)
       ->addValue('last_name', 'PHPUnit')
       ->execute()->first()['id'];
+    $this->createdContactIds[] = $id;
+    return $id;
   }
 
   private function loadContactDao(int $contactId): CRM_Contact_DAO_Contact {
@@ -107,7 +125,7 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
     $dao = $this->loadContactDao($contactId);
     $dao->is_deleted = 1;
 
-    $this->newTrigger()->triggerTrigger('update', 'Individual', $contactId, $dao, NULL);
+    $this->newTrigger()->triggerTrigger('edit', 'Individual', $contactId, $dao, NULL);
 
     $this->assertTrue($this->hasTagApplied($contactId));
   }
@@ -117,7 +135,7 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
     $dao = $this->loadContactDao($contactId);
     $dao->is_deleted = 0;
 
-    $this->newTrigger()->triggerTrigger('update', 'Individual', $contactId, $dao, NULL);
+    $this->newTrigger()->triggerTrigger('edit', 'Individual', $contactId, $dao, NULL);
 
     $this->assertFalse($this->hasTagApplied($contactId));
   }
@@ -128,7 +146,7 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
 
     $dao = $this->loadContactDao($trashedContactId);
     $dao->is_deleted = 1;
-    $this->newTrigger()->triggerTrigger('update', 'Individual', $trashedContactId, $dao, NULL);
+    $this->newTrigger()->triggerTrigger('edit', 'Individual', $trashedContactId, $dao, NULL);
 
     $this->assertTrue($this->hasTagApplied($trashedContactId));
     $this->assertFalse($this->hasTagApplied($untouchedContactId));
@@ -144,7 +162,62 @@ class CRM_CivirulesPostTrigger_ContactTrashedTest extends \PHPUnit\Framework\Tes
     $dao = $this->loadContactDao($contactId);
     $dao->is_deleted = 1;
 
-    $this->newTrigger()->triggerTrigger('update', 'Individual', $contactId, $dao, NULL);
+    $this->newTrigger()->triggerTrigger('edit', 'Individual', $contactId, $dao, NULL);
+
+    $this->assertFalse($this->hasTagApplied($contactId));
+  }
+
+  public function testApi4ContactDeleteWithTrashFiresRule(): void {
+    $contactId = $this->createContact('Api4DeleteTrash');
+
+    Contact::delete(FALSE)
+      ->addWhere('id', '=', $contactId)
+      ->execute();
+
+    $this->assertTrue($this->hasTagApplied($contactId));
+  }
+
+  public function testApi4ContactUpdateIsDeletedFiresRule(): void {
+    $contactId = $this->createContact('Api4UpdateTrash');
+
+    Contact::update(FALSE)
+      ->addWhere('id', '=', $contactId)
+      ->addValue('is_deleted', TRUE)
+      ->execute();
+
+    $this->assertTrue($this->hasTagApplied($contactId));
+  }
+
+  public function testApi4ContactUpdateWithoutTrashingDoesNotFireRule(): void {
+    $contactId = $this->createContact('Api4NormalEdit');
+
+    Contact::update(FALSE)
+      ->addWhere('id', '=', $contactId)
+      ->addValue('first_name', 'StillActive')
+      ->execute();
+
+    $this->assertFalse($this->hasTagApplied($contactId));
+  }
+
+  public function testApi4EditingAlreadyTrashedContactDoesNotFireRuleAgain(): void {
+    $contactId = $this->createContact('AlreadyTrashed');
+
+    Contact::delete(FALSE)
+      ->addWhere('id', '=', $contactId)
+      ->execute();
+    $this->assertTrue($this->hasTagApplied($contactId));
+
+    // Remove the tag, then edit the already-trashed contact.
+    EntityTag::delete(FALSE)
+      ->addWhere('entity_table', '=', 'civicrm_contact')
+      ->addWhere('entity_id', '=', $contactId)
+      ->addWhere('tag_id', '=', $this->tagId)
+      ->execute();
+
+    Contact::update(FALSE)
+      ->addWhere('id', '=', $contactId)
+      ->addValue('first_name', 'StillTrashed')
+      ->execute();
 
     $this->assertFalse($this->hasTagApplied($contactId));
   }

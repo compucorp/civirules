@@ -130,7 +130,7 @@ class CRM_CivirulesConditions_Contact_HasValidEmailTest extends \PHPUnit\Framewo
     // object_name must be set (as it would be when the trigger is loaded from the
     // civirule_trigger row) - reactOnEntity() relies on it to report which entity
     // the trigger provides.
-    $trigger = new CRM_CivirulesPostTrigger_ContactTrashed(['id' => 1, 'name' => 'trashed_contact', 'object_name' => 'Contact', 'op' => 'update']);
+    $trigger = new CRM_CivirulesPostTrigger_ContactTrashed(['id' => 1, 'name' => 'trashed_contact', 'object_name' => 'Contact', 'op' => 'edit']);
     $rule = new CRM_Civirules_BAO_CiviRulesRule();
     $this->assertTrue($this->condition->doesWorkWithTrigger($trigger, $rule));
   }
