@@ -109,7 +109,7 @@ class UnconfiguredRuleItemTest extends \PHPUnit\Framework\TestCase implements He
 
     $trigger = new \CRM_CivirulesPostTrigger_ContactTrashed();
     $trigger->setRuleId($this->ruleId);
-    $trigger->triggerTrigger('update', 'Individual', $contactId, $dao, NULL);
+    $trigger->triggerTrigger('edit', 'Individual', $contactId, $dao, NULL);
 
     return $contactId;
   }

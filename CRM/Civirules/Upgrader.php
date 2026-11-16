@@ -783,6 +783,15 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
   }
 
   /**
+   * Switch contact trash/restore triggers from op='update' to op='edit'.
+   */
+  public function upgrade_3011() {
+    $this->ctx->log->info('Applying update 3011 - switch contact trash/restore triggers to op=edit');
+    CRM_Civirules_Utils_Upgrader::insertTriggersFromJson(E::path('sql/triggers.json'));
+    return TRUE;
+  }
+
+  /**
    * Done row by row rather than with a window function, which needs MySQL 8 /
    * MariaDB 10.2 and is not guaranteed by CiviCRM's own requirements.
    *

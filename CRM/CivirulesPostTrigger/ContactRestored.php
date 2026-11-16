@@ -4,16 +4,7 @@
  * @date 12-6-18
  * @license AGPL-3.0
  */
-class CRM_CivirulesPostTrigger_ContactRestored extends CRM_Civirules_Trigger_Post {
-
-  /**
-   * Returns an array of entities on which the trigger reacts
-   *
-   * @return CRM_Civirules_TriggerData_EntityDefinition
-   */
-  protected function reactOnEntity() {
-    return new CRM_Civirules_TriggerData_EntityDefinition($this->objectName, $this->objectName, $this->getDaoClassName(), 'Contact');
-  }
+class CRM_CivirulesPostTrigger_ContactRestored extends CRM_CivirulesPostTrigger_Contact {
 
   /**
    * Trigger a rule for this trigger
@@ -25,21 +16,20 @@ class CRM_CivirulesPostTrigger_ContactRestored extends CRM_Civirules_Trigger_Pos
    * @param string $eventID
    */
   public function triggerTrigger($op, $objectName, $objectId, $objectRef, $eventID) {
+    if (!isset($objectRef->is_deleted)) {
+      return;
+    }
     $triggerData = $this->getTriggerDataFromPost($op, $objectName, $objectId, $objectRef, $eventID);
-    // check if it is really a restore (is_deleted flag is 0)
-    if ($objectRef->is_deleted == 0) {
+    $newIsDeleted = !empty($objectRef->is_deleted);
+    $oldIsDeleted = $triggerData instanceof CRM_Civirules_TriggerData_Interface_OriginalData
+      ? !empty($triggerData->getOriginalData()['is_deleted'])
+      : FALSE;
+
+    // Only fire when is_deleted transitions from truthy (1) to falsy (0).
+    if (!$newIsDeleted && $oldIsDeleted) {
       $this->setTriggerData($triggerData);
       parent::triggerTrigger($op, $objectName, $objectId, $objectRef, $eventID);
     }
-  }
-
-  /**
-   * Return the name of the DAO Class. If a dao class does not exist return an empty value
-   *
-   * @return string
-   */
-  protected function getDaoClassName() {
-    return 'CRM_Contact_DAO_Contact';
   }
 
 }

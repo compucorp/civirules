@@ -92,6 +92,7 @@ function civirules_civicrm_enable() {
  * @param $params
  */
 function civirules_civicrm_pre($op, $objectName, $objectId, &$params) {
+  civirules_contact_postupdate_handled('clear', $objectName, $objectId);
   CRM_Civirules_Utils_ContributionTrigger::pre($op, $objectName, $objectId, $params);
   // New style pre/post Delete/Insert/Update events exist from 5.34.
   if (civirules_use_prehook($op, $objectName, $objectId, $params)) {
@@ -119,7 +120,7 @@ function civirules_civicrm_pre($op, $objectName, $objectId, &$params) {
  * @param $objectRef
  */
 function civirules_civicrm_post($op, $objectName, $objectId, &$objectRef) {
-  if (civirules_use_posthook($op, $objectName, $objectId, $objectRef)) {
+  if (civirules_use_posthook($op, $objectName, $objectId, $objectRef) || civirules_is_contact_trash_post($op, $objectName, $objectId, $objectRef)) {
     civirules_instanciate_post_trigger($op, $objectName, $objectId, $objectRef, 1);
   }
 }
@@ -138,6 +139,11 @@ function civirules_civicrm_post($op, $objectName, $objectId, &$objectRef) {
  */
 function civirules_use_prehook($op, $objectName, $objectId, &$params) {
   if ($objectName == 'GroupContact') {
+    return TRUE;
+  }
+  // CRM_Contact_BAO_Contact::contactTrash() updates is_deleted via SQL and
+  // fires hook_civicrm_pre/post without calling $contact->save() / civi.dao.*.
+  if ($op === 'edit' && _civirules_is_contact($objectName) && !empty($params['is_deleted'])) {
     return TRUE;
   }
   return FALSE;
@@ -162,6 +168,51 @@ function civirules_use_posthook($op, $objectName, $objectId, &$objectRef) {
     return TRUE;
   }
   return FALSE;
+}
+
+/**
+ * Returns TRUE when hook_civicrm_post('edit', ...) is from contactTrash(),
+ * which updates is_deleted via SQL without firing civi.dao.postUpdate.
+ */
+function civirules_is_contact_trash_post(string $op, string $objectName, $objectId, $objectRef = NULL): bool {
+  if ($op === 'edit' && _civirules_is_contact($objectName) && !empty($objectRef->is_deleted)) {
+    return !civirules_contact_postupdate_handled('consume', $objectName, $objectId);
+  }
+  return FALSE;
+}
+
+/**
+ * Tracks whether civi.dao.postUpdate already handled a contact being trashed so
+ * hook_civicrm_post neither misses contactTrash() nor double-fires on save().
+ */
+function civirules_contact_postupdate_handled(string $action, ?string $objectName, $objectId): bool {
+  static $handled = [];
+  if (empty($objectId) || !_civirules_is_contact($objectName)) {
+    return FALSE;
+  }
+  $key = (int) $objectId;
+  switch ($action) {
+    case 'mark':
+      $handled[$key] = TRUE;
+      return TRUE;
+
+    case 'consume':
+      $wasHandled = !empty($handled[$key]);
+      unset($handled[$key]);
+      return $wasHandled;
+
+    case 'clear':
+      unset($handled[$key]);
+      return FALSE;
+  }
+  return FALSE;
+}
+
+/**
+ * Check if an entity name refers to Contact or one of its basic contact types.
+ */
+function _civirules_is_contact(?string $entityName): bool {
+  return in_array($entityName, ['Contact', 'Individual', 'Household', 'Organization'], TRUE);
 }
 
 /**
@@ -230,6 +281,11 @@ function civirules_trigger_postupdate($event) {
   $objectName = CRM_Civirules_Utils::getObjectNameFromObject($event->object);
   $eventID = $event->eventID ?? 1;
   if (!civirules_use_posthook('edit', $objectName, $event->object->id, $event->object)) {
+    // Only a save that trashes the contact makes the trash post hook redundant;
+    // any other save of it during contactTrash() must not suppress that hook.
+    if (!empty($event->object->is_deleted)) {
+      civirules_contact_postupdate_handled('mark', $objectName, $event->object->id);
+    }
     civirules_instanciate_post_trigger('edit', $objectName, $event->object->id, $event->object, $eventID);
   }
 }
@@ -383,17 +439,6 @@ function civirules_civicrm_custom($op, $groupID, $entityID, &$params) {
 function civirules_civirules_alter_trigger_data(CRM_Civirules_TriggerData_TriggerData &$triggerData) {
   //also add the custom data which is passed to the pre hook (and not the post)
   CRM_Civirules_Utils_CustomDataFromPre::addCustomDataToTriggerData($triggerData);
-}
-
-/**
- * Implements hook_civicrm_apiWrappers().
- *
- * @link https://docs.civicrm.org/dev/en/latest/hooks/hook_civicrm_apiWrappers/
- */
-function civirules_civicrm_apiWrappers(&$wrappers, $apiRequest) {
-  if ($apiRequest['entity'] == 'Contact' && $apiRequest['action'] == 'create') {
-    $wrappers[] = new CRM_Civirules_TrashRestoreApiWrapper();
-  }
 }
 
 /**

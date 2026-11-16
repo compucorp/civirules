@@ -77,7 +77,17 @@ class CRM_Civirules_Utils_PreData {
         ])->first();
       }
       else {
-        $data = civicrm_api3($entity, 'getsingle', ['id' => $id]);
+        try {
+          $data = civicrm_api3($entity, 'getsingle', ['id' => $id]);
+        }
+        catch (Exception $e) {
+          if ($entity === 'Contact') {
+            $data = civicrm_api3($entity, 'getsingle', ['id' => $id, 'is_deleted' => 1]);
+          }
+          else {
+            throw $e;
+          }
+        }
       }
     }
     catch (Exception $e) {
