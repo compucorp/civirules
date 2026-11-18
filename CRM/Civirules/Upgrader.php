@@ -792,6 +792,16 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
   }
 
   /**
+   * Repair status condition params serialized more than once, and store old
+   * single-status and entity specific key params in the current shape.
+   */
+  public function upgrade_3012() {
+    $this->ctx->log->info('Applying update 3012 - repair status condition params');
+    CRM_Civirules_Utils_Upgrader::repairStatusConditionParams();
+    return TRUE;
+  }
+
+  /**
    * Done row by row rather than with a window function, which needs MySQL 8 /
    * MariaDB 10.2 and is not guaranteed by CiviCRM's own requirements.
    *

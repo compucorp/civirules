@@ -1,7 +1,5 @@
 <?php
 
-use Civi\Api4\CiviRulesRuleCondition;
-
 abstract class CRM_CivirulesConditions_Generic_Status extends CRM_Civirules_Condition {
 
   /**
@@ -67,31 +65,33 @@ abstract class CRM_CivirulesConditions_Generic_Status extends CRM_Civirules_Cond
   public function setRuleConditionData(array $ruleCondition) {
     parent::setRuleConditionData($ruleCondition);
     if (!empty($this->ruleCondition['condition_params'])) {
-      $oldFieldName = strtolower($this->getEntity()) . '_status_id';
-      if (isset($this->conditionParams[$oldFieldName]) && !isset($this->conditionParams['status_id'])) {
-        // Some old conditions saved using the entity specific name (eg. membership_status_id)
-        $this->conditionParams['status_id'] = $this->conditionParams[$oldFieldName];
-        unset($this->conditionParams[$oldFieldName]);
-        $paramsUpdated = TRUE;
-      }
-      if (!is_array($this->conditionParams['status_id'])) {
-        // Some old conditions did not support selecting multiple statuses so were saved as an integer.
-        $this->conditionParams['status_id'] = [$this->conditionParams['status_id']];
-        $paramsUpdated = TRUE;
-      }
-      if (isset($paramsUpdated)) {
-        // Save the updated condition params
-        CiviRulesRuleCondition::update(FALSE)
-          ->addValue('condition_params', serialize($this->conditionParams))
-          ->addWhere('id', '=', $this->ruleCondition['id'])
-          ->execute();
-      }
-
+      $this->conditionParams = $this->normaliseConditionParams($this->conditionParams);
       if (!isset($this->conditionParams['operator'])) {
         // Contribution Status did not have "operator" so we set to 0 if not set.
         $this->conditionParams['operator'] = 0;
       }
     }
+  }
+
+  /**
+   * Bring params saved by older versions into the current shape.
+   *
+   * Old conditions used the entity specific key (eg. membership_status_id), and
+   * some stored a single status rather than a list. Imports can still supply a
+   * single status, so this runs on every load, not only in the upgrader.
+   *
+   * @param array $params
+   *
+   * @return array
+   */
+  public function normaliseConditionParams(array $params): array {
+    $oldFieldName = strtolower($this->getEntity()) . '_status_id';
+    if (isset($params[$oldFieldName]) && !isset($params['status_id'])) {
+      $params['status_id'] = $params[$oldFieldName];
+      unset($params[$oldFieldName]);
+    }
+    $params['status_id'] = (array) ($params['status_id'] ?? []);
+    return $params;
   }
 
   /**
