@@ -6,6 +6,7 @@ namespace Civi\Civirules;
 use Civi\Api4\CiviRulesRule;
 use Civi\Api4\CiviRulesTrigger;
 use Civi\Api4\EntityTag;
+use Civi\Api4\OptionGroup;
 use Civi\Api4\OptionValue;
 use Civi\Api4\Tag;
 use Civi\Test\CiviEnvBuilder;
@@ -17,6 +18,12 @@ use Civi\Test\TransactionalInterface;
  * option-value-based CiviRules rule tags (civirule_rule_tag) to standard
  * CiviCRM Tags (civicrm_tag / civicrm_entity_tag).
  *
+ * As of upgrade_3013, the extension itself no longer creates the legacy
+ * civirule_rule_tag table/option group - they only exist on a site that
+ * hasn't cleaned up yet. These tests recreate that legacy state themselves
+ * (see ensureLegacyTagSystemExists()) so upgrade_3007's migration logic
+ * stays covered.
+ *
  * @group headless
  */
 class CiviRulesTagsUpgradeTest extends \PHPUnit\Framework\TestCase implements HeadlessInterface, TransactionalInterface {
@@ -24,9 +31,40 @@ class CiviRulesTagsUpgradeTest extends \PHPUnit\Framework\TestCase implements He
   private int $ruleId;
 
   public function setUpHeadless(): CiviEnvBuilder {
-    return \Civi\Test::headless()
+    $envBuilder = \Civi\Test::headless()
       ->installMe(__DIR__)
       ->apply();
+    // DDL causes an implicit commit, so this must happen outside the
+    // per-test transaction TransactionalInterface wraps each test in.
+    $this->ensureLegacyTagSystemExists();
+    return $envBuilder;
+  }
+
+  /**
+   * Recreate the legacy civirule_rule_tag table and civirule_rule_tag
+   * OptionGroup, simulating a site that hasn't run upgrade_3013 yet.
+   */
+  private function ensureLegacyTagSystemExists(): void {
+    \CRM_Core_DAO::executeQuery(
+      'CREATE TABLE IF NOT EXISTS civirule_rule_tag (
+        `id` int unsigned NOT NULL AUTO_INCREMENT,
+        `rule_id` int unsigned DEFAULT NULL,
+        `rule_tag_id` int unsigned DEFAULT NULL,
+        PRIMARY KEY (`id`),
+        KEY `FK_civirule_rule_tag_rule_id` (`rule_id`),
+        CONSTRAINT `FK_civirule_rule_tag_rule_id` FOREIGN KEY (`rule_id`)
+          REFERENCES `civirule_rule` (`id`) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    $exists = OptionGroup::get(FALSE)
+      ->addWhere('name', '=', 'civirule_rule_tag')
+      ->execute()->count();
+    if (!$exists) {
+      OptionGroup::create(FALSE)
+        ->addValue('name', 'civirule_rule_tag')
+        ->addValue('title', 'Tags for CiviRules')
+        ->execute();
+    }
   }
 
   public function setUp(): void {
