@@ -1,9 +1,20 @@
 # CHANGELOG
 
-# Version 3.46.0 (unreleased)
+# Version 3.46.0 (2026-12-02)
 
-**Run the extension upgrade:** the contact trashed/restored triggers only fire after it. Existing rules on those triggers will start firing, including when a dedupe merge trashes the duplicate contact.
+**Run the extension upgrade.** It:
+* makes the contact trashed/restored triggers fire. Existing rules on those triggers will start firing, including when a dedupe merge trashes the duplicate contact.
+* repairs stored status condition params, so status conditions such as "Contribution status is Completed" match again.
+* drops the legacy `civirule_rule_tag` table and option group. Their data was copied to CiviCRM Tags by the upgrade in 3.42.0.
 
+**FormBuilder submission trigger:** the rule now gets the form's entities (contact, activity, case ...) only when FormBuilder processes the submission. A change made to the submission elsewhere, e.g. its status changed via the API or a search display, still fires the rule but provides only the submission itself.
+
+* [!431](https://lab.civicrm.org/extensions/civirules/-/merge_requests/431) FormBuilder submission trigger: load the entities FormBuilder saved
+* [!367](https://lab.civicrm.org/extensions/civirules/-/merge_requests/367) Remove the legacy CiviRules tag system
+* [!430](https://lab.civicrm.org/extensions/civirules/-/merge_requests/430) Set Privacy Options action: minor SQL cleanup
+* [!429](https://lab.civicrm.org/extensions/civirules/-/merge_requests/429) Fix access to the CiviRules screens for users with only "administer CiviRules"
+* [!426](https://lab.civicrm.org/extensions/civirules/-/merge_requests/426) Repair status condition params in an upgrade step, not on every evaluation
+* [!419](https://lab.civicrm.org/extensions/civirules/-/merge_requests/419) Only accept arrays (and delay objects) when reading stored rule parameters
 * [!425](https://lab.civicrm.org/extensions/civirules/-/merge_requests/425) Fix the contact trashed/restored triggers, which only fired for APIv3 Contact.create
 * [!424](https://lab.civicrm.org/extensions/civirules/-/merge_requests/424) Show the compare values of a multi-value operator in the rule text
 * [!423](https://lab.civicrm.org/extensions/civirules/-/merge_requests/423) Fix the between operator of the date conditions

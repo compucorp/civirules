@@ -23,8 +23,8 @@
       <role>Maintainer</role>
     </author>
   </authors>
-  <releaseDate>2026-11-03</releaseDate>
-  <version>3.45.0</version>
+  <releaseDate>2026-12-02</releaseDate>
+  <version>3.46.0</version>
   <develStage>stable</develStage>
   <compatibility>
     <ver>6.16</ver>
