@@ -32,7 +32,11 @@ class CRM_CivirulesActions_Contact_SetPrivacyOptions extends CRM_Civirules_Actio
         else {
           $f = 'do_not_' . $privacyOption;
         }
+        $f = CRM_Utils_Type::escape($f, 'MysqlColumnNameOrAlias');
         $sqlUpd[] = "{$f} = {$v}";
+      }
+      if (empty($sqlUpd)) {
+        return;
       }
       $sqlUpdStr = implode(', ', $sqlUpd);
 
