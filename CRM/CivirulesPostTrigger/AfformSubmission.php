@@ -2,6 +2,7 @@
 
 use Civi\Api4\Afform;
 use Civi\Api4\AfformSubmission;
+use Civi\CiviRules\AfformSubmitSubscriber;
 use CRM_Civirules_ExtensionUtil as E;
 
 class CRM_CivirulesPostTrigger_AfformSubmission extends CRM_Civirules_Trigger_Post {
@@ -170,8 +171,11 @@ class CRM_CivirulesPostTrigger_AfformSubmission extends CRM_Civirules_Trigger_Po
       ->first();
     $triggerData->setEntityData('AfformSubmission', array_merge($dataInDatabase, $afformSubmission));
     $submissionData = json_decode($afformSubmission['data'], TRUE);
+    // The submission data is as submitted, so entity types and IDs come from what FormBuilder saved.
+    // An edit's post data holds only the changed fields, so the form name comes from the database.
+    $resolvedEntities = AfformSubmitSubscriber::getSavedEntities($dataInDatabase['afform_name']);
 
-    foreach ($submissionData as $entityName => $data) {
+    foreach ((array) $submissionData as $entityName => $data) {
       if (!isset($data[0])) {
         continue;
       }
@@ -183,8 +187,13 @@ class CRM_CivirulesPostTrigger_AfformSubmission extends CRM_Civirules_Trigger_Po
         // If we have no ID we obviously can't use it..
         continue;
       }
-      $entityID = $data[0]['id'];
-      $realEntityName = str_replace('1', '', $entityName);
+      $resolved = $resolvedEntities[$entityName] ?? NULL;
+      if (!$resolved || (string) $resolved['id'] !== (string) $data[0]['id']) {
+        // Not an entity of this form, or not yet saved by FormBuilder (the first, Pending, save).
+        continue;
+      }
+      $entityID = $resolved['id'];
+      $realEntityName = $resolved['type'];
       if (in_array($realEntityName, [
         'Individual',
         'Household',
