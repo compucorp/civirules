@@ -8,7 +8,7 @@
 class CRM_CivirulesConditions_Form_Contribution_Status extends CRM_CivirulesConditions_Form_Form {
 
   protected function getContributionStatus() {
-    return ['' => ts('-- please select --')] + CRM_Core_BAO_OptionValue::getOptionValuesAssocArrayFromName('contribution_status');
+    return ['' => ts('-- please select --')] + CRM_Contribute_BAO_Contribution::buildOptions('contribution_status_id');
   }
 
   /**
