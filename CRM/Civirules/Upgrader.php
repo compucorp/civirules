@@ -855,4 +855,29 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
     return TRUE;
   }
 
+  /**
+   * "Assign Activity & email" ignored its "Send Email to Assigned Contacts"
+   * option and emailed even when it was No, the form's default. Store Yes on
+   * those rule actions so they keep emailing now that the option is respected.
+   */
+  public function upgrade_3017() {
+    $this->ctx->log->info('Applying update 3017 - keep "Assign Activity & email" actions sending email');
+    $ruleActions = \Civi\Api4\CiviRulesRuleAction::get(FALSE)
+      ->addSelect('id', 'action_params')
+      ->addWhere('action_id.name', '=', 'activity_assign_email')
+      ->execute();
+    foreach ($ruleActions as $ruleAction) {
+      $params = $ruleAction['action_params'];
+      if (!is_array($params) || !array_key_exists('send_email', $params) || !empty($params['send_email'])) {
+        continue;
+      }
+      $params['send_email'] = '1';
+      \Civi\Api4\CiviRulesRuleAction::update(FALSE)
+        ->addWhere('id', '=', $ruleAction['id'])
+        ->addValue('action_params', $params)
+        ->execute();
+    }
+    return TRUE;
+  }
+
 }
