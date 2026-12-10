@@ -297,15 +297,9 @@ class CRM_Civirules_Engine {
       [$actionEngine]
     );
 
-    // save the task with a delay
-    $dao              = new CRM_Queue_DAO_QueueItem();
-    $dao->queue_name  = $queue->getName();
-    $dao->submit_time = CRM_Utils_Time::date('YmdHis');
-    $dao->data        = serialize($task);
-    // weight, normal priority
-    $dao->weight      = 0;
-    $dao->release_time = $delayTo->format('YmdHis');
-    $dao->save();
+    // An epoch is time-zone independent: the queue stores it with FROM_UNIXTIME()
+    // in the database session's time zone, which need not match PHP's.
+    $queue->createItem($task, ['release_time' => $delayTo->getTimestamp()]);
   }
 
   /**
