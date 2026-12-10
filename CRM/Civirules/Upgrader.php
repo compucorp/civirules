@@ -867,6 +867,15 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
   }
 
   /**
+   * Add the "Case is trashed" trigger.
+   */
+  public function upgrade_3016() {
+    $this->ctx->log->info('Applying update 3016 - add Case is trashed trigger');
+    CRM_Civirules_Utils_Upgrader::insertTriggersFromJson(E::path('sql/triggers.json'));
+    return TRUE;
+  }
+
+  /**
    * "Assign Activity & email" ignored its "Send Email to Assigned Contacts"
    * option and emailed even when it was No, the form's default. Store Yes on
    * those rule actions so they keep emailing now that the option is respected.
