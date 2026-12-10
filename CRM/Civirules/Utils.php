@@ -555,6 +555,17 @@ class CRM_Civirules_Utils {
     }
     $result['triggerId'] = $triggerId;
 
+    $rawTriggerParams = (string) CRM_Core_DAO::singleValueQuery('SELECT trigger_params FROM civirule_rule WHERE id = %1', [
+      1 => [$ruleId, 'Integer'],
+    ]);
+    // Compared unserialized and key-sorted, so the same params saved in
+    // another order still match.
+    $triggerParams = CRM_Utils_String::unserialize($rawTriggerParams);
+    if (is_array($triggerParams)) {
+      ksort($triggerParams);
+    }
+    $result['triggerParams'] = is_array($triggerParams) ? $triggerParams : $rawTriggerParams;
+
     $dao = CRM_Core_DAO::executeQuery('SELECT condition_link,condition_id,condition_params,is_active FROM civirule_rule_condition WHERE rule_id = %1 ORDER BY id', [
       1 => [$ruleId, 'Integer'],
     ]);
