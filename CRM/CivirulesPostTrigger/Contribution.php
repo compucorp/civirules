@@ -1,4 +1,8 @@
 <?php
+
+use Civi\Api4\Contribution;
+use Civi\Api4\Participant;
+
 /**
  * @author Jaap Jansma <jaap.jansma@civicoop.org>
  * @license http://www.gnu.org/licenses/agpl-3.0.html
@@ -19,14 +23,20 @@ class CRM_CivirulesPostTrigger_Contribution extends CRM_Civirules_Trigger_Post {
     try {
       $dataFromPostHook = $triggerData->getEntityData('Contribution');
       if (!isset($dataFromPostHook['contact_id']) || !isset($dataFromPostHook['financial_type_id'])) {
-        $dataInDatabase = civicrm_api3('Contribution', 'getsingle', ['id' => $dataFromPostHook['id']]);
+        $dataInDatabase = Contribution::get(FALSE)
+          ->addWhere('id', '=', $dataFromPostHook['id'])
+          ->execute()
+          ->single();
         // Merge both arrays preserving the data in the posthook.
         $newData = array_merge($dataInDatabase, $dataFromPostHook);
         $triggerData->setEntityData('Contribution', $newData);
       }
       if (CRM_Civirules_Utils_ContributionTrigger::getParticipantId()) {
         try {
-          $participant = civicrm_api3('Participant', 'getsingle', ['id' => CRM_Civirules_Utils_ContributionTrigger::getParticipantId()]);
+          $participant = Participant::get(FALSE)
+            ->addWhere('id', '=', CRM_Civirules_Utils_ContributionTrigger::getParticipantId())
+            ->execute()
+            ->single();
           $triggerData->setEntityData('Participant', $participant);
         }
         catch (Exception $e) {
