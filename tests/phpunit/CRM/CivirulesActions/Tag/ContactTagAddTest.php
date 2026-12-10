@@ -99,18 +99,13 @@ class CRM_CivirulesActions_Tag_ContactTagAddTest extends \PHPUnit\Framework\Test
     $this->assertSame([], $this->getEntityTagsForContact());
   }
 
-  /**
-   * civicrm_entity_tag has a unique key on (entity_id, entity_table, tag_id) and the action
-   * does not check for an existing row first, so re-running it for a contact that already
-   * has the tag is not idempotent - it throws instead of silently skipping the duplicate.
-   */
-  public function testThrowsWhenRunTwiceForAContactThatAlreadyHasTheTag(): void {
+  public function testRunningTwiceForAContactThatAlreadyHasTheTagKeepsOneTag(): void {
     $action = $this->newAction();
     $action->setRuleActionData(['action_params' => ['tag_id' => [$this->tagOneId]]]);
     $action->processAction($this->getTriggerDataForContact());
-
-    $this->expectException(CRM_Core_Exception::class);
     $action->processAction($this->getTriggerDataForContact());
+
+    $this->assertSame([$this->tagOneId], $this->getEntityTagsForContact());
   }
 
   public function testOnlyTagsTheContactPassedInTriggerData(): void {

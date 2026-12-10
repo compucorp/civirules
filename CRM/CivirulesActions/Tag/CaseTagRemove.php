@@ -10,7 +10,7 @@ class CRM_CivirulesActions_Tag_CaseTagRemove extends CRM_Civirules_Action {
    * @throws \CRM_Core_Exception
    */
   public function processAction(CRM_Civirules_TriggerData_TriggerData $triggerData) {
-    $entityId = $triggerData->getEntityId();
+    $entityId = CRM_CivirulesActions_Tag_EntityTag::getEntityIdFromTriggerData($triggerData, 'Case');
     $actionParams = $this->getActionParameters();
     $entityTable = "civicrm_case";
     if (isset($actionParams['tag_id'])) {
