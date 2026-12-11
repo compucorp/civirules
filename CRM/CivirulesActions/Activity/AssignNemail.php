@@ -60,8 +60,8 @@ class CRM_CivirulesActions_Activity_AssignNemail extends CRM_CivirulesActions_Ac
       $params['assignee_id'] = '';
     }
 
-    //Tell parent::processAction() to send an email
-    $this->apiParams['send_email'] = 1;
+    // Rule actions saved without the option have always emailed.
+    $this->apiParams['send_email'] = $action_params['send_email'] ?? 1;
 
     return $params;
   }

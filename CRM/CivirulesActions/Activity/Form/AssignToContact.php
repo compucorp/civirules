@@ -47,10 +47,7 @@ class CRM_CivirulesActions_Activity_Form_AssignToContact extends CRM_CivirulesAc
       $defaultValues['use_contact_trigger'] = $data['use_contact_trigger'];
     }
 
-    $defaultValues['send_email'] = '0';
-    if (!empty($data['send_email'])) {
-      $defaultValues['send_email'] = $data['send_email'];
-    }
+    $defaultValues['send_email'] = $data['send_email'] ?? '1';
 
     return $defaultValues;
   }
