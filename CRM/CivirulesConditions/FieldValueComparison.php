@@ -109,7 +109,9 @@ class CRM_CivirulesConditions_FieldValueComparison extends CRM_CivirulesConditio
     $entity = $this->conditionParams['entity'];
     $field = $this->conditionParams['field'];
     if ($this->isDateField($entity, $field)) {
-      $value = date('Ymd', strtotime($value));
+      $timestamp = strtotime($value);
+      // An empty or unparseable date is no date, not 1 January 1970.
+      $value = $timestamp === FALSE ? NULL : date('Ymd', $timestamp);
     }
 
     return $value;
