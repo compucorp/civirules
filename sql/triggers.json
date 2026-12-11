@@ -10,6 +10,7 @@
   {"name":"new_case","label":"Case is created","object_name":"Case","op":"create","class_name":"CRM_CivirulesPostTrigger_Case","cron":"0"},
   {"name":"changed_case","label":"Case is changed","object_name":"Case","op":"edit","class_name":"CRM_CivirulesPostTrigger_Case","cron":"0"},
   {"name":"deleted_case","label":"Case is deleted","object_name":"Case","op":"delete","class_name":"CRM_CivirulesPostTrigger_Case","cron":"0"},
+  {"name":"trashed_case","label":"Case is trashed","object_name":"Case","op":"edit","class_name":"CRM_CivirulesPostTrigger_CaseTrashed","cron":"0"},
   {"name":"new_contact","label":"Contact of any type is added","object_name":"Contact","op":"create","class_name":"CRM_CivirulesPostTrigger_Contact","cron":"0"},
   {"name":"changed_contact","label":"Contact of any type is changed","object_name":"Contact","op":"edit","class_name":"CRM_CivirulesPostTrigger_Contact","cron":"0"},
   {"name":"deleted_contact","label":"Contact of any type is deleted","object_name":"Contact","op":"delete","class_name":"CRM_CivirulesPostTrigger_Contact","cron":"0"},
