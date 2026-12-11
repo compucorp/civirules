@@ -1,5 +1,29 @@
 # CHANGELOG
 
+# Version 3.47.0 (2026-12-11)
+
+**Run the extension upgrade.** It:
+* keeps existing "Assign Activity & email" actions sending email. Their "Send Email to Assigned Contacts" option is now respected, and the upgrade sets it to Yes because they have always emailed: re-save any that should not email with No.
+* adds the new "Case is trashed" trigger.
+* drops the `civirule_rule_action_backup` and `civirule_rule_condition_backup` tables left behind by the 1.x upgrade.
+
+**Behaviour changes:**
+* "Contact is changed" and custom data rules run once per save, after it is committed, instead of once per custom group saved.
+* Deleting a case in the UI moves it to the trash: use the new "Case is trashed" trigger for that. "Case is deleted" fires on a permanent delete, and now works.
+* The soft credit, membership payment, participant payment and contribution triggers load their related contribution, participant, membership and contact with APIv4, so conditions find them by field name. Conditions in other extensions that read APIv3 keys from these entities (e.g. `contribution_source`, `participant_status_id`, `custom_N`) may need updating.
+
+* [!444](https://lab.civicrm.org/extensions/civirules/-/merge_requests/444) Fix delayed actions running early or late when PHP and the database use different time zones
+* [!443](https://lab.civicrm.org/extensions/civirules/-/merge_requests/443) Run "Contact is changed" and custom data rules once per save
+* [!442](https://lab.civicrm.org/extensions/civirules/-/merge_requests/442) Fix the "Case is deleted" trigger and add "Case is trashed"
+* [!441](https://lab.civicrm.org/extensions/civirules/-/merge_requests/441) Drop the leftover 1.x backup tables
+* [!440](https://lab.civicrm.org/extensions/civirules/-/merge_requests/440) Compare trigger settings when checking for duplicate rules
+* [!439](https://lab.civicrm.org/extensions/civirules/-/merge_requests/439) Tag actions: tag the right record, and do nothing if it already has the tag
+* [!438](https://lab.civicrm.org/extensions/civirules/-/merge_requests/438) Assign Activity & email: respect "Send Email to Assigned Contacts"
+* [!437](https://lab.civicrm.org/extensions/civirules/-/merge_requests/437) Let conditions find the fields of entities loaded by the payment and soft credit triggers
+* [!436](https://lab.civicrm.org/extensions/civirules/-/merge_requests/436) Fix "is empty" on date fields in Field Value Comparison
+* [!435](https://lab.civicrm.org/extensions/civirules/-/merge_requests/435) Fix "is one of" with text values in old/new value conditions
+* [!433](https://lab.civicrm.org/extensions/civirules/-/merge_requests/433) Stop using a deprecated core function in the contribution status condition
+
 # Version 3.46.0 (2026-12-02)
 
 **Run the extension upgrade.** It:
