@@ -44,11 +44,34 @@ class CRM_CivirulesActions_Tag_EntityTag {
     if (empty($entityTable) || empty($entityId) || empty($tagId)) {
       return;
     }
-    EntityTag::create(FALSE)
-      ->addValue('entity_table', $entityTable)
-      ->addValue('entity_id', $entityId)
-      ->addValue('tag_id', $tagId)
+    // Matching makes this a no-op when the entity already has the tag: Activity
+    // triggers run the rule once per activity contact, and a second create
+    // would violate the unique index on civicrm_entity_tag.
+    EntityTag::save(FALSE)
+      ->addRecord([
+        'entity_table' => $entityTable,
+        'entity_id' => $entityId,
+        'tag_id' => $tagId,
+      ])
+      ->setMatch(['entity_table', 'entity_id', 'tag_id'])
       ->execute();
+  }
+
+  /**
+   * Method to get the id of an entity from the trigger data, which is not
+   * always the trigger's main entity
+   *
+   * @param \CRM_Civirules_TriggerData_TriggerData $triggerData
+   * @param string $entity
+   *
+   * @return int|null
+   */
+  public static function getEntityIdFromTriggerData(CRM_Civirules_TriggerData_TriggerData $triggerData, string $entity): ?int {
+    $entityId = $triggerData->getEntityData($entity)['id'] ?? NULL;
+    if (!$entityId && $triggerData->getEntity() === $entity) {
+      $entityId = $triggerData->getEntityId();
+    }
+    return $entityId ? (int) $entityId : NULL;
   }
 
   /**
