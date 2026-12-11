@@ -1,5 +1,9 @@
 <?php
 
+use Civi\Api4\Contact;
+use Civi\Api4\Contribution;
+use Civi\Api4\Membership;
+
 class CRM_CivirulesPostTrigger_MembershipPayment extends CRM_Civirules_Trigger_Post {
 
   /**
@@ -23,13 +27,22 @@ class CRM_CivirulesPostTrigger_MembershipPayment extends CRM_Civirules_Trigger_P
   public function alterTriggerData(CRM_Civirules_TriggerData_TriggerData &$triggerData) {
     $membershipPayment = $triggerData->getEntityData('MembershipPayment');
     try {
-      $membership = civicrm_api3('Membership', 'getsingle', ['id' => $membershipPayment['membership_id']]);
+      $membership = Membership::get(FALSE)
+        ->addWhere('id', '=', $membershipPayment['membership_id'])
+        ->execute()
+        ->single();
       $triggerData->setEntityData('Membership', $membership);
       $contact_id = $membership['contact_id'];
       $triggerData->setContactId($contact_id);
-      $contact = civicrm_api3('Contact', 'getsingle', ['id' => $contact_id]);
+      $contact = Contact::get(FALSE)
+        ->addWhere('id', '=', $contact_id)
+        ->execute()
+        ->single();
       $triggerData->setEntityData('Contact', $contact);
-      $contribution = civicrm_api3('Contribution', 'getsingle', ['id' => $membershipPayment['contribution_id']]);
+      $contribution = Contribution::get(FALSE)
+        ->addWhere('id', '=', $membershipPayment['contribution_id'])
+        ->execute()
+        ->single();
       $triggerData->setEntityData('Contribution', $contribution);
     }
     catch (\Exception $e) {
