@@ -164,22 +164,32 @@ class CRM_CivirulesConditions_Form_FieldValueChangeComparison extends CRM_Civiru
     $data['original_value'] = $this->getSubmittedValue('original_value');
     $originalMultiValue = $this->getSubmittedValue('original_multi_value');
     if (!empty($originalMultiValue)) {
-      $originalMultiValue = str_replace('\r\n', '\n', $originalMultiValue);
-      $data['original_multi_value'] = explode("\n", $originalMultiValue);
+      $data['original_multi_value'] = self::splitMultiValue($originalMultiValue);
     }
 
     $data['operator'] = $this->getSubmittedValue('operator');
     $data['value'] = $this->getSubmittedValue('value');
     $newMultiValue = $this->getSubmittedValue('multi_value');
     if (!empty($newMultiValue)) {
-      $newMultiValue = str_replace('\r\n', '\n', $newMultiValue);
-      $data['multi_value'] = explode("\n", $newMultiValue);
+      $data['multi_value'] = self::splitMultiValue($newMultiValue);
     }
 
     $this->ruleCondition->condition_params = serialize($data);
     $this->ruleCondition->save();
 
     parent::postProcess();
+  }
+
+  /**
+   * Split a textarea value into one compare value per line.
+   *
+   * @param string $value
+   *
+   * @return array
+   */
+  private static function splitMultiValue(string $value): array {
+    $values = array_map('trim', preg_split('/\r\n|\r|\n/', $value));
+    return array_values(array_filter($values, fn($v) => $v !== ''));
   }
 
   /**

@@ -5,6 +5,22 @@ use CRM_Civirules_ExtensionUtil as E;
 abstract class CRM_CivirulesConditions_Generic_FieldValueChangeComparison extends CRM_CivirulesConditions_Generic_ValueComparison {
 
   /**
+   * Trim the compare values: saved conditions can have a trailing "\r" on
+   * every compare value but the last.
+   *
+   * @return array
+   */
+  protected function getConditionParameters(): array {
+    $params = parent::getConditionParameters();
+    foreach (['multi_value', 'original_multi_value'] as $key) {
+      if (isset($params[$key]) && is_array($params[$key])) {
+        $params[$key] = array_map(fn($value) => is_string($value) ? trim($value) : $value, $params[$key]);
+      }
+    }
+    return $params;
+  }
+
+  /**
    * Returns name of entity
    * @fixme should be abstract but requires conversion of all child classes first
    *
