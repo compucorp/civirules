@@ -106,6 +106,103 @@ class CRM_CivirulesPostTrigger_ContactCustomDataChanged extends CRM_Civirules_Tr
   private static array $contactCache = [];
 
   /**
+   * Runs waiting for the current transaction to commit.
+   *
+   * Core fires hook_civicrm_custom once per custom table (and record) saved,
+   * and the five classes overlap, so running there would run a rule once per
+   * table and class. Runs are merged per contact and rule instead: per record
+   * for multi-record groups, as each record is a change of its own.
+   *
+   * Maps run key to ['contact_id' => int, 'data' => array,
+   * 'oldData' => array, 'triggers' => rule ID => trigger].
+   *
+   * @var array
+   */
+  private static array $pending = [];
+
+  /**
+   * Contacts saved in the current transaction, mapped to TRUE. Their "is
+   * changed" post trigger rules already run once the transaction commits.
+   *
+   * @var array
+   */
+  private static array $savedContacts = [];
+
+  /**
+   * Called when a contact is saved, before its post trigger rules run.
+   *
+   * @param int $contactId
+   *
+   * @return void
+   */
+  public static function contactSaved($contactId) {
+    if (!empty($contactId) && CRM_Core_Transaction::isActive()) {
+      self::$savedContacts[(int) $contactId] = TRUE;
+      self::addTransactionCallbacks();
+    }
+  }
+
+  /**
+   * Runs the rules queued in the transaction that just committed.
+   *
+   * @return void
+   */
+  public static function runPending() {
+    $pending = self::$pending;
+    $savedContacts = self::$savedContacts;
+    // Rule actions can save contacts again, which queues afresh.
+    self::discardPending();
+    foreach ($pending as $run) {
+      $triggers = array_filter($run['triggers'], function ($trigger) use ($run, $savedContacts) {
+        return !($trigger instanceof CRM_Civirules_Trigger_Post && isset($savedContacts[$run['contact_id']]));
+      });
+      if ($triggers) {
+        self::trigger(new CRM_Civirules_TriggerData_Edit('Contact', $run['contact_id'], $run['data'], $run['oldData']), $triggers);
+      }
+    }
+  }
+
+  /**
+   * @return void
+   */
+  public static function discardPending() {
+    self::$pending = [];
+    self::$savedContacts = [];
+  }
+
+  /**
+   * @return void
+   */
+  private static function addTransactionCallbacks() {
+    // A callback ID registers each callback only once per transaction.
+    CRM_Core_Transaction::addCallback(CRM_Core_Transaction::PHASE_POST_COMMIT, [self::class, 'runPending'], NULL, self::class);
+    CRM_Core_Transaction::addCallback(CRM_Core_Transaction::PHASE_POST_ROLLBACK, [self::class, 'discardPending'], NULL, self::class);
+  }
+
+  /**
+   * @param string $key
+   * @param int $contactId
+   * @param array $contact
+   * @param array $oldData
+   * @param array $triggers
+   *
+   * @return void
+   */
+  private static function addPending(string $key, int $contactId, array $contact, array $oldData, array $triggers) {
+    if (!$triggers) {
+      return;
+    }
+    if (!isset(self::$pending[$key])) {
+      self::$pending[$key] = ['contact_id' => $contactId, 'data' => [], 'oldData' => $oldData, 'triggers' => []];
+    }
+    self::$pending[$key]['data'] = array_merge(self::$pending[$key]['data'], $contact);
+    foreach ($triggers as $trigger) {
+      self::$pending[$key]['triggers'][$trigger->getRuleId()] ??= $trigger;
+    }
+    self::addTransactionCallbacks();
+  }
+
+  /**
    * Clears the per-invocation contact cache. Called from
    * civirules_civicrm_custom() before the five classes run.
    *
@@ -165,6 +262,18 @@ class CRM_CivirulesPostTrigger_ContactCustomDataChanged extends CRM_Civirules_Tr
     }
 
     $oldData = CRM_Civirules_Utils_PreData::getPreData($objectName, $entityID, 1);
+
+    if (!empty($entityID) && CRM_Core_Transaction::isActive()) {
+      $key = (string) $entityID;
+      // Each call for a multi-record group saves a record of its own; a new
+      // record has no ID in the hook params, so key it by call instead.
+      $recordKey = empty($custom_group['is_multiple']) ? $key : $key . ':record' . count(self::$pending);
+      $postTriggers = array_filter($triggers, fn($trigger) => $trigger instanceof CRM_Civirules_Trigger_Post);
+      self::addPending($key, (int) $entityID, $contact, $oldData, $postTriggers);
+      self::addPending($recordKey, (int) $entityID, $contact, $oldData, array_diff_key($triggers, $postTriggers));
+      return;
+    }
+
     $triggerData = new CRM_Civirules_TriggerData_Edit('Contact', $entityID, $contact, $oldData);
 
     self::trigger($triggerData, $triggers);

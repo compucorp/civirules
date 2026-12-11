@@ -335,6 +335,9 @@ function civirules_trigger_postdelete($event) {
  */
 function civirules_instanciate_post_trigger($op, $objectName, $objectId, $objectRef, $eventId) {
   try {
+    if ($op === 'edit' && _civirules_is_contact($objectName)) {
+      CRM_CivirulesPostTrigger_ContactCustomDataChanged::contactSaved($objectId);
+    }
     if (CRM_Core_Transaction::isActive()) {
       CRM_Core_Transaction::addCallback(CRM_Core_Transaction::PHASE_POST_COMMIT, 'civirules_call_post_trigger', [
         $op,
