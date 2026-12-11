@@ -57,7 +57,7 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
       INNER JOIN `civirule_action` ON `civirule_rule_action`.`action_id` = `civirule_action`.`id`
     ");
     }
-    if (!CRM_Core_DAO::checkTableExists('civirule_rule_action_backup')) {
+    if (!CRM_Core_DAO::checkTableExists('civirule_rule_condition_backup')) {
       CRM_Core_DAO::executeQuery("
       CREATE TABLE `civirule_rule_condition_backup`
       SELECT `civirule_rule_condition`.*, `civirule_condition`.`class_name` as `condition_class_name`
@@ -852,6 +852,17 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
         ->execute();
     }
 
+    return TRUE;
+  }
+
+  /**
+   * Drop the backup tables the 1.x to 2.x upgrade left behind when
+   * upgrade_1023 did not restore and drop them. They have no primary key,
+   * which Drupal's status report flags (#231).
+   */
+  public function upgrade_3015() {
+    $this->ctx->log->info('Applying update 3015 - drop leftover 1.x backup tables');
+    CRM_Core_DAO::executeQuery('DROP TABLE IF EXISTS `civirule_rule_action_backup`, `civirule_rule_condition_backup`');
     return TRUE;
   }
 
