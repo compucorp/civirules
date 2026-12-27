@@ -68,7 +68,20 @@ class CRM_CivirulesPostTrigger_AdditionalEntityDataTest extends \PHPUnit\Framewo
       ->addValue('status_id:name', 'Registered')
       ->addValue('role_id:name', ['Attendee'])
       ->addValue('source', 'Participant source')
+      ->addValue('register_date', '2024-05-01 10:00:00')
       ->execute()->single();
+  }
+
+  private function registeredAfter(string $date, CRM_Civirules_TriggerData_TriggerData $triggerData): bool {
+    $condition = new CRM_CivirulesConditions_Generic_Date();
+    $params = [
+      'date_select' => 'Participant::participant_register_date',
+      'operator' => 1,
+      'compare_type' => 'fixed',
+      'activity_compare_date' => $date,
+    ];
+    $condition->setRuleConditionData(['condition_params' => serialize($params)]);
+    return $condition->isConditionValid($triggerData);
   }
 
   private function contributionSourceIs(string $value, CRM_Civirules_TriggerData_TriggerData $triggerData): bool {
@@ -145,6 +158,8 @@ class CRM_CivirulesPostTrigger_AdditionalEntityDataTest extends \PHPUnit\Framewo
     $this->assertSame('Participant source', $participantData['source'] ?? NULL);
     $this->assertSame($participant['status_id'], $participantData['status_id'] ?? NULL);
     $this->assertSame($participant['role_id'], $participantData['role_id'] ?? NULL);
+    $this->assertTrue($this->registeredAfter('2020-01-01', $triggerData));
+    $this->assertFalse($this->registeredAfter('2099-01-01', $triggerData));
     $this->assertSame('Contact source', $triggerData->getEntityData('Contact')['source'] ?? NULL);
     $this->assertSame('Contribution source', $triggerData->getEntityData('Contribution')['source'] ?? NULL);
   }
@@ -158,6 +173,8 @@ class CRM_CivirulesPostTrigger_AdditionalEntityDataTest extends \PHPUnit\Framewo
 
     $this->assertSame('Contribution source', $triggerData->getEntityData('Contribution')['source'] ?? NULL);
     $this->assertSame('Participant source', $triggerData->getEntityData('Participant')['source'] ?? NULL);
+    $this->assertTrue($this->registeredAfter('2020-01-01', $triggerData));
+    $this->assertFalse($this->registeredAfter('2099-01-01', $triggerData));
   }
 
 }

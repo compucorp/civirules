@@ -31,6 +31,8 @@ class CRM_CivirulesPostTrigger_ParticipantPayment extends CRM_Civirules_Trigger_
         ->addWhere('id', '=', $participantPayment['participant_id'])
         ->execute()
         ->single();
+      // Date conditions and actions know this field by its unique name.
+      $participant['participant_register_date'] = $participant['register_date'];
       $triggerData->setEntityData('Participant', $participant);
       $contact_id = $participant['contact_id'];
       $triggerData->setContactId($contact_id);

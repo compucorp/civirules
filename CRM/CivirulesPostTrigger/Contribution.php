@@ -37,6 +37,8 @@ class CRM_CivirulesPostTrigger_Contribution extends CRM_Civirules_Trigger_Post {
             ->addWhere('id', '=', CRM_Civirules_Utils_ContributionTrigger::getParticipantId())
             ->execute()
             ->single();
+          // Date conditions and actions know this field by its unique name.
+          $participant['participant_register_date'] = $participant['register_date'];
           $triggerData->setEntityData('Participant', $participant);
         }
         catch (Exception $e) {
