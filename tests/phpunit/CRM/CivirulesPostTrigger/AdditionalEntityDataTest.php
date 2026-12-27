@@ -84,6 +84,10 @@ class CRM_CivirulesPostTrigger_AdditionalEntityDataTest extends \PHPUnit\Framewo
     return $condition->isConditionValid($triggerData);
   }
 
+  private function isFirstContribution(CRM_Civirules_TriggerData_TriggerData $triggerData): bool {
+    return (bool) (new CRM_CivirulesConditions_Contribution_FirstContribution())->isConditionValid($triggerData);
+  }
+
   private function contributionSourceIs(string $value, CRM_Civirules_TriggerData_TriggerData $triggerData): bool {
     $condition = new CRM_CivirulesConditions_FieldValueComparison();
     $params = [
@@ -143,6 +147,7 @@ class CRM_CivirulesPostTrigger_AdditionalEntityDataTest extends \PHPUnit\Framewo
     $this->assertSame('Membership source', $triggerData->getEntityData('Membership')['source'] ?? NULL);
     $this->assertSame('Contact source', $triggerData->getEntityData('Contact')['source'] ?? NULL);
     $this->assertSame('Contribution source', $triggerData->getEntityData('Contribution')['source'] ?? NULL);
+    $this->assertTrue($this->isFirstContribution($triggerData));
   }
 
   public function testParticipantPaymentProvidesFieldNames(): void {
@@ -162,6 +167,14 @@ class CRM_CivirulesPostTrigger_AdditionalEntityDataTest extends \PHPUnit\Framewo
     $this->assertFalse($this->registeredAfter('2099-01-01', $triggerData));
     $this->assertSame('Contact source', $triggerData->getEntityData('Contact')['source'] ?? NULL);
     $this->assertSame('Contribution source', $triggerData->getEntityData('Contribution')['source'] ?? NULL);
+    $this->assertTrue($this->isFirstContribution($triggerData));
+
+    Contribution::create(FALSE)
+      ->addValue('contact_id', $this->contactId)
+      ->addValue('financial_type_id:name', 'Donation')
+      ->addValue('total_amount', 10)
+      ->execute();
+    $this->assertFalse($this->isFirstContribution($triggerData));
   }
 
   public function testContributionProvidesFieldNames(): void {

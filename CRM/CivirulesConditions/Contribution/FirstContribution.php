@@ -26,7 +26,7 @@ class CRM_CivirulesConditions_Contribution_FirstContribution extends CRM_Civirul
       case 1:
         $existingContribution = civicrm_api3('Contribution', 'Getsingle', ['contact_id' => $contactId]);
         $triggerContribution = $triggerData->getEntityData('Contribution');
-        if ($triggerContribution['contribution_id'] == $existingContribution['contribution_id']) {
+        if (($triggerContribution['id'] ?? $triggerContribution['contribution_id'] ?? NULL) == $existingContribution['id']) {
           return TRUE;
         }
         break;
