@@ -147,7 +147,6 @@ function civicrm_api3_civi_rules_rule_clone($params) {
 
   $ruleConditions = CiviRulesRuleCondition::get(FALSE)
     ->addWhere('rule_id', '=', $ruleID)
-    ->addOrderBy('weight', 'ASC')
     ->addOrderBy('id', 'ASC')
     ->execute();
   foreach ($ruleConditions as $ruleCondition) {
@@ -169,7 +168,7 @@ function civicrm_api3_civi_rules_rule_clone($params) {
       ->execute();
   }
 
-  $ruleActions = CRM_Civirules_BAO_CiviRulesRuleAction::getValues(['rule_id' => $Id]);
+  $ruleActions = CRM_Civirules_BAO_CiviRulesRuleAction::getValues(['rule_id' => $ruleID]);
   foreach ($ruleActions as $ruleAction) {
     $newAction = [];
     $newAction['rule_id'] = $cloneId;
