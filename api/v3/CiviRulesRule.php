@@ -141,6 +141,7 @@ function civicrm_api3_civi_rules_rule_clone($params) {
     'is_active' => 0,
     'description' => $rule['description'],
     'help_text' => $rule['help_text'],
+    'created_date' => date('YmdHis'),
     'created_user_id' => CRM_Core_Session::singleton()->getLoggedInContactID(),
   ]);
   $cloneId = $cloneRule->id;

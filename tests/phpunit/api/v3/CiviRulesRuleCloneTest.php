@@ -39,6 +39,8 @@ class api_v3_CiviRulesRuleCloneTest extends BaseHeadlessTest {
     $this->assertNotEquals($ruleId, $cloneId);
     $this->assertSame($source['trigger_id'], $clone['trigger_id']);
     $this->assertFalse($clone['is_active'], 'A clone is disabled by default.');
+    $this->assertNotEmpty($clone['created_date'], 'A clone has its own created date.');
+    $this->assertEqualsWithDelta(time(), strtotime($clone['created_date']), 60);
 
     $this->assertCount(2, $this->getConditions($cloneId));
     $this->assertSame($this->getConditions($ruleId), $this->getConditions($cloneId));
