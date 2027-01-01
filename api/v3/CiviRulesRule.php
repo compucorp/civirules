@@ -141,13 +141,13 @@ function civicrm_api3_civi_rules_rule_clone($params) {
     'is_active' => 0,
     'description' => $rule['description'],
     'help_text' => $rule['help_text'],
+    'created_date' => date('YmdHis'),
     'created_user_id' => CRM_Core_Session::singleton()->getLoggedInContactID(),
   ]);
   $cloneId = $cloneRule->id;
 
   $ruleConditions = CiviRulesRuleCondition::get(FALSE)
     ->addWhere('rule_id', '=', $ruleID)
-    ->addOrderBy('weight', 'ASC')
     ->addOrderBy('id', 'ASC')
     ->execute();
   foreach ($ruleConditions as $ruleCondition) {
@@ -169,7 +169,7 @@ function civicrm_api3_civi_rules_rule_clone($params) {
       ->execute();
   }
 
-  $ruleActions = CRM_Civirules_BAO_CiviRulesRuleAction::getValues(['rule_id' => $Id]);
+  $ruleActions = CRM_Civirules_BAO_CiviRulesRuleAction::getValues(['rule_id' => $ruleID]);
   foreach ($ruleActions as $ruleAction) {
     $newAction = [];
     $newAction['rule_id'] = $cloneId;

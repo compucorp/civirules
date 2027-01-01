@@ -15,7 +15,6 @@
  * @property string $delay 
  * @property int|string $ignore_condition_with_delay 
  * @property bool|string $is_active
- * @property int $weight
  * @property string $created_date
  * @property string|null $modified_date
  */
