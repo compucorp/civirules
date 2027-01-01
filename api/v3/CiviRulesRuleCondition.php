@@ -26,7 +26,7 @@ function _civicrm_api3_civi_rules_rule_condition_create_spec(&$spec) {
  * @throws \CRM_Core_Exception
  */
 function civicrm_api3_civi_rules_rule_condition_create($params) {
-  $returnValues = CRM_Civirules_BAO_CivirulesRuleCondition::writeRecord($params);
+  $returnValues = CRM_Civirules_BAO_CiviRulesRuleCondition::writeRecord($params);
   $keyedReturnValues = [$returnValues->id => $returnValues->toArray()];
   return civicrm_api3_create_success($keyedReturnValues, $params,'CiviRulesRuleCondition', 'create');
 }
